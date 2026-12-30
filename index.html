@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-kzpdv612T5H/u7irySjts9bL6t8tTNa+VR2QQ8SHqbQ=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-pWKbwtMIjatn79rUx4MqKWeUQl/ZKx1fLnnqsX0EbrQ=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1977,7 +1977,7 @@ function togglePause() {
 // ---------- Voix dans le navigateur (Piper en WebAssembly, sans installation) ----------
 // Activées seulement à la demande (bouton en haut de la page) : un seul modèle (~77 Mo, 14 voix), hébergé avec la page,
 // téléchargé une fois puis gardé par le navigateur. Découpage en sons : piper-phonemize (espeak-ng) ; calcul : onnxruntime-web.
-// Modèle de groupe entraîné par le projet (entrainement-voix-v3/ : v2, puis 4 époques avec 2 999 phrases de plus, puis 1 sur le « l ») ; fiches : sexe estimé (notes_auto.py),
+// Modèle de groupe entraîné par le projet (entrainement-voix-v3/ : v2, puis 4 époques avec 2 999 phrases de plus, puis 1 sur le « l », dont l'effet est doublé par pousser.py) ; fiches : sexe estimé (notes_auto.py),
 // hauteur mesurée sur le modèle, clarté Whisper (4 répliques, 5 lectures, chaîne de la page, v2, 29/12/2026).
 // Remesurées sur la v3 le 30/12 : clarté égale (0,83 à 0,97), hauteur à 3 % près. Fiches gardées exprès : les changer
 // donnerait une autre voix à des PNJ, pour des écarts dus au hasard de la mesure.
@@ -1986,10 +1986,10 @@ const WEB_VOICES = {"groupe-javert": {"sexe": "M", "sexe_sur": true, "registre":
 // Une voix ou une variante sous CLARTE_MIN (0,80) n'est pas proposée.
 const WEB_CLARTE_SHIFT = {"groupe-javert": {"grave": 0.861, "aigu": 0.83}, "groupe-charles": {"grave": 0.859, "aigu": 0.856}, "groupe-fr-35": {"grave": 0.84, "aigu": 0.881}, "groupe-fr-10": {"grave": 0.846, "aigu": 0.839}, "groupe-fr-11": {"grave": 0.904, "aigu": 0.942}, "groupe-fr-20": {"grave": 0.857, "aigu": 0.912}, "groupe-fr-29": {"grave": 0.932, "aigu": 0.906}, "groupe-fr-23": {"grave": 0.884, "aigu": 0.863}, "groupe-fr-26": {"grave": 0.874, "aigu": 0.874}, "groupe-fr-32": {"grave": 0.907, "aigu": 0.888}, "groupe-fr-21": {"grave": 0.885, "aigu": 0.908}, "groupe-fr-19": {"grave": 0.867, "aigu": 0.901}, "groupe-estelle": {"grave": 0.895, "aigu": 0.932}, "groupe-fr-04": {"grave": 0.862, "aigu": 0.896}};
 const webUrl = p => new URL(p, location.href).href;
-const WEB_MODELS = { groupe: "./voix/fr_FR-sylvestre_groupe-v3b-medium" };   // hébergé avec la page. Nouveau modèle = nouveau nom : le navigateur garde les fichiers par adresse
+const WEB_MODELS = { groupe: "./voix/fr_FR-sylvestre_groupe-v3c-medium" };   // hébergé avec la page. Nouveau modèle = nouveau nom : le navigateur garde les fichiers par adresse
 // Empreintes SHA-256 publiées (celles des fichiers du dépôt GitHub). Un fichier dont l'empreinte diffère est rejeté, pas gardé.
 const WEB_FILES = {
-  groupe: { onnx: ["6a8cc8d37fe894a11cf4351b624e5467088b949db2229a26585069fbd2b5ffeb", 77084774], json: "15a523f03e6febf9e02be783fe9dab59b78fe5e3c3ba3650a973ca5b30355093",
+  groupe: { onnx: ["8dce97b8f58fd17e67b77e0bed6cdc6b78bf7fb5f5a0b12249d45cacf443db3b", 77084774], json: "15a523f03e6febf9e02be783fe9dab59b78fe5e3c3ba3650a973ca5b30355093",
             voix: "Les 14 voix du site", source: "ce site (fichier du dépôt GitHub du projet)", licence: "CC BY 4.0" } };
 const WEB_SHA = {};
 for (const [k, f] of Object.entries(WEB_FILES)) {
