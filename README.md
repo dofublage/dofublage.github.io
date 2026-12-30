@@ -45,7 +45,7 @@ Le site tel qu'il est en ligne : tout ce que ton navigateur charge est ici.
 | [`lib/`](lib) | les bibliothèques et les polices |
 
 Le code est public pour que tu puisses voir comment ça marche. Pour le réutiliser, ou publier le site ailleurs,
-demande-moi d'abord. Les voix et les bibliothèques gardent leur propre licence (voir les crédits).
+demande-moi d'abord. Les voix et les bibliothèques gardent leur propre licence : voir [LICENSE](LICENSE).
 
 ## Un bug, une idée
 

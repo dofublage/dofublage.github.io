@@ -1,0 +1,43 @@
+Dofublage : droits et licences
+https://dofublage.github.io/
+
+Ce dépôt réunit des éléments qui n'ont pas tous la même licence.
+
+
+1. Code et textes du projet : tous droits réservés
+
+Copyright (c) 2026 Jojotora (projet Dofublage)
+
+Cela concerne le code écrit pour le site, le dictionnaire de prononciation, les textes du lore et des pages,
+le logo et la présentation, sauf ce qui est cité aux points 2 à 4.
+
+Tu peux utiliser le site, lire le code et t'en inspirer. Pour le copier, le modifier, le redistribuer ou publier
+le site ailleurs, demande d'abord l'autorisation sur le Discord : https://discord.gg/qsNAqHttsU
+Les droits que la loi ou les conditions de GitHub te donnent déjà restent valables.
+
+
+2. Modèle de voix : CC BY 4.0
+
+Les fichiers .onnx et .onnx.json du dossier voix/ sont sous licence Creative Commons Attribution 4.0 International :
+https://creativecommons.org/licenses/by/4.0/deed.fr
+
+Tu peux les réutiliser et les modifier, même dans un projet commercial, à condition de citer les sources,
+de donner le lien de la licence et d'indiquer tes modifications.
+Attribution : projet Dofublage, SIWIS, Kyutai, CML-TTS, VCTK. Détail : voix/MODEL_CARD.md
+
+
+3. Bibliothèques et polices : leur propre licence
+
+Le contenu du dossier lib/ appartient à ses auteurs. Liste, versions et licences : lib/LISEZ-MOI.md
+Le découpage des mots en sons contient espeak-ng, sous licence GNU GPL 3.0 :
+https://www.gnu.org/licenses/gpl-3.0.html
+Code source d'espeak-ng : https://github.com/espeak-ng/espeak-ng
+
+
+4. Dofus : propriété d'Ankama
+
+Dofus, ses personnages, ses noms, ses images et ses textes appartiennent à Ankama. Ce projet de fan n'est pas
+officiel et ne donne aucun droit dessus. Les données du jeu viennent de DofusDB : https://dofusdb.fr
+
+
+Le site et les fichiers sont fournis tels quels, sans garantie.
