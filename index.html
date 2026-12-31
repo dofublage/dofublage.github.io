@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-4nfYCZ+YETdLgkvBMmhgSUGmYX5PBGS+FlQJ/s2bdyk=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-LGbZzAv3N9dQUWt/Iz9Y8XmdVYO3ySdeUdpbhw9N/2I=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,7 +59,6 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .outil .wrap,.annexes .wrap{max-width:820px}
 .live-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:2px 0 6px}
 .live-tete h1{font-size:clamp(32px,4vw,44px);margin:0}
-.ecoute{display:flex;flex-wrap:wrap;gap:8px}
 .btn.petit{font-size:15px;padding:0 14px}
 .btn.petit .ico{width:16px;height:16px;margin-right:7px;fill:currentColor;stroke:none}
 .live p.req{color:var(--mute);font-size:14.5px;margin:.5em 0 0}
@@ -255,10 +254,7 @@ button.lien:hover{color:#fff}
   <div class="live" id="enjeu">
     <div class="live-tete">
       <h1 id="titre">Voix des PNJ</h1>
-      <div class="ecoute">
       <button id="demo" type="button" class="btn petit" title="Trois répliques avec les vraies voix du site, sans Dofus ni téléchargement"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>Écouter un exemple</button>
-      <button id="comparer" type="button" class="btn petit" title="La même réplique avec une voix de ton appareil, puis avec une voix du site, sans rien télécharger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>Comparer les voix</button>
-      </div>
     </div>
     <p class="accroche">Les dialogues, sans avoir à lire.</p>
     <p id="demoEtat" class="visually-hidden" role="status"></p>
@@ -289,6 +285,8 @@ button.lien:hover{color:#fff}
     <p id="chrono" class="stats outilDev"></p>
     <!-- Réplique de l'exemple sous les boutons : « Surveiller » ne descend plus quand sa voix démarre. -->
     <p id="demoNow" class="stats"></p>
+    <!-- Proposé après l'exemple seulement : au repos, un seul bouton d'écoute. -->
+    <button id="comparer" type="button" class="lien" hidden>Comparer avec une voix de ton appareil</button>
     <p id="status" class="stats" aria-live="polite">Prêt. Ouvre Dofus, puis clique sur « Surveiller la fenêtre Dofus » et choisis la fenêtre du jeu.</p>
     <label class="opt vitesse">Vitesse de lecture <input type="range" id="rate" min="0.7" max="1.5" step="0.05" value="1.2" aria-valuetext="1,2×"> <output id="rateVal" for="rate" aria-hidden="true">1,2×</output></label>
     <p class="req">Sur ordinateur. Garde cet onglet ouvert et la fenêtre de Dofus visible (non réduite).</p>
@@ -379,7 +377,7 @@ button.lien:hover{color:#fff}
   <details><summary>Comment retirer les voix téléchargées ?</summary>
     <p>Bouton « Supprimer les voix téléchargées », dans « Réglages » : tout est effacé du navigateur.</p></details>
   <details><summary>Et sans télécharger les voix ?</summary>
-    <p>« Écouter un exemple » fait entendre les vraies voix du site, enregistrées d'avance. « Comparer les voix » lit la même réplique avec une voix de ton appareil, puis avec une voix du site. « Essayer sans télécharger », sous « Surveiller la fenêtre Dofus », lit le jeu avec les voix de ton ordinateur : ça montre comment la page marche, mais elles sont bien moins naturelles. Une fois les voix du site téléchargées, la page n'utilise plus qu'elles.</p></details>
+    <p>« Écouter un exemple » fait entendre les vraies voix du site, enregistrées d'avance. À la fin, un lien permet de comparer : la même réplique avec une voix de ton appareil, puis avec une voix du site. « Essayer sans télécharger », sous « Surveiller la fenêtre Dofus », lit le jeu avec les voix de ton ordinateur : ça montre comment la page marche, mais elles sont bien moins naturelles. Une fois les voix du site téléchargées, la page n'utilise plus qu'elles.</p></details>
   <details id="faqJeu" class="sansEnvoi"><summary>Un souci ? Une bulle n'est pas lue ? Un mot sonne mal ?</summary>
     <p>Écris-moi en jeu : <b>/w Jojotora</b> (Draconiros), avec le nom du PNJ et la phrase. Bulle non lue : dis-moi aussi où tu étais.</p></details>
   <details id="faqSignal" class="siEnvoi" hidden><summary>Un souci ? Une bulle n'est pas lue ? Un mot sonne mal ?</summary>
@@ -801,7 +799,7 @@ const sec = ms => (ms / 1000).toFixed(2).replace(".", ",") + " s";
 function demoAffiche(t) { $("demoNow").textContent = t || ""; }
 function annonceExemple(t) { $("demoEtat").textContent = t; }
 // Exemple en cours (le bouton devient « Arrêter l'exemple »), un de ses sons a démarré, minuteur des 3 s, message d'échec affiché.
-// exempleBouton : celui des deux qui l'a lancé (« Écouter un exemple » ou « Comparer les voix »). exempleSons : sons démarrés.
+// exempleBouton : ce qui l'a lancé (« Écouter un exemple », ou le lien « Comparer » proposé ensuite). exempleSons : sons démarrés.
 let exempleActif = false, exempleSons = 0, demoErreur = false, exempleBouton = "demo";
 function chronoVoix(item) {
   if (item && item.demo) { exempleSons++; demoAffiche(item.demo); }
@@ -1041,7 +1039,7 @@ async function startWatch() {
   stream = await captureDofus({ frameRate: 20 });
   video.srcObject = stream; await video.play();
   stream.getVideoTracks()[0].addEventListener("ended", stopWatch);
-  $("watch").textContent = "Arrêter la surveillance"; $("missed").hidden = false; $("ctrlRow").hidden = false; updateQueueInfo();
+  $("watch").textContent = "Arrêter la surveillance"; $("missed").hidden = false; $("ctrlRow").hidden = false; $("comparer").hidden = true; updateQueueInfo();
   placerEncadre();
   // Minuteur dans un Web Worker : les navigateurs ralentissent fortement les minuteurs
   // d'un onglet en arrière-plan, pas ceux d'un worker. La surveillance continue pendant le jeu.
@@ -2893,10 +2891,11 @@ const SCENES = [
 let sceneSuivante = 0;
 const sonExemple = new Audio();   // un seul lecteur, débloqué au clic : Safari (iPhone) refuse un son lancé après coup
 const chargerExemple = f => fetch("exemples/" + f + ".mp3").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); });
-function boutonExemple(actif) {
-  const b = $(exempleBouton), demo = exempleBouton === "demo";
-  b.lastChild.textContent = demo ? (actif ? "Arrêter l'exemple" : "Écouter un exemple") : actif ? "Arrêter" : "Comparer les voix";
+function boutonExemple(actif) {   // le même bouton arrête l'exemple et la comparaison
+  const b = $("demo");
+  b.lastChild.textContent = actif ? "Arrêter l'exemple" : "Écouter un exemple";
   b.querySelector("path").setAttribute("d", actif ? "M7 7h10v10H7z" : "M8 5.5v13l11-6.5z");   // carré « stop », ou triangle « lecture »
+  $("comparer").hidden = actif || !exempleSons || !!stream || !frenchVoices().length;
 }
 function echecExemple(t = "L'exemple n'a pas pu être lu. Vérifie ta connexion, puis réessaie.") { demoErreur = true; demoAffiche(t); annonceExemple(t); }
 // Fin de l'exemple : plus aucune de ses répliques, ni en cours ni en attente. Sans un seul son (ou s'il manque une des deux voix comparées) : on le dit.
@@ -2916,7 +2915,7 @@ function arreterExemple() {
 }
 // Lance l'exemple ou la comparaison ; repliques() donne les phrases, ou rien si elle a affiché pourquoi c'est impossible.
 function lancerExemple(bouton, etat, repliques) {
-  if (exempleActif) { const meme = exempleBouton === bouton; arreterExemple(); if (meme) return; }
+  if (exempleActif) { arreterExemple(); return; }
   demoErreur = false; demoAffiche("");
   const items = repliques();
   if (!items) return;
@@ -2940,7 +2939,7 @@ $("demo").addEventListener("click", () => lancerExemple("demo", "Exemple en cour
   const scene = SCENES[sceneSuivante]; sceneSuivante = (sceneSuivante + 1) % SCENES.length;
   return scene.map(r => repliqueExemple(r));
 }));
-// « Comparer les voix » : la même réplique avec une voix de l'appareil (la meilleure trouvée, du même sexe si possible), puis
+// Comparaison : la même réplique avec une voix de l'appareil (la meilleure trouvée, du même sexe si possible), puis
 // avec celle du site, enregistrée d'avance. Une autre réplique à chaque clic.
 const COMPARAISONS = [[SCENES[2][2], "F"], [SCENES[0][2], "M"], [SCENES[0][0], "F"]];
 let comparaisonSuivante = 0;
@@ -2949,6 +2948,7 @@ $("comparer").addEventListener("click", () => lancerExemple("comparer", "Compara
   const ordi = memeSexe.find(v => /Natural/i.test(v.name)) || memeSexe[0] || currentVoice(false) || frenchVoices()[0];
   if (!ordi) { echecExemple("Ton appareil n'a pas de voix française à comparer. Tu peux écouter l'exemple."); return null; }
   comparaisonSuivante = (comparaisonSuivante + 1) % COMPARAISONS.length;
+  $("demo").focus({ preventScroll: true });   // le lien se cache pendant la comparaison
   return [{ text: r[2], narr: false, speaker: "Exemple", exemple: true, ordi, demo: `Voix de ton appareil : ${enCitation(r[2])}` },
     repliqueExemple(r, "Voix du site")];
 }));
@@ -3211,7 +3211,7 @@ $("formMsg").addEventListener("submit", async e => {
 
 // ---------- Fenêtre flottante ----------
 // Petite fenêtre toujours au premier plan (Document Picture-in-Picture : Chrome, Edge, Brave et Opera ≥ 116 sur ordinateur ; absent de Firefox et de Safari),
-// à poser où l'on veut sur le jeu : qui parle, la phrase lue, la file, et les boutons Pause, Passer, Vider.
+// à poser où l'on veut sur le jeu : qui parle, la phrase lue, la file, et les boutons Pause, Passer ; les autres derrière « Plus ».
 let overlay = null;
 const OVERLAY_CSS = `
   body{margin:0;font:13px/1.35 Inter,system-ui,sans-serif;background:#15110b;color:#f3e7cf;display:flex;flex-direction:column;height:100vh}
@@ -3222,7 +3222,10 @@ const OVERLAY_CSS = `
   #bar i{display:block;height:100%;background:linear-gradient(90deg,#4fd6c8,#e9b949);transform-origin:left;transform:scaleX(0);transition:transform 150ms linear}
   #txt{flex:1;min-height:0;padding:6px 8px;overflow:auto;color:#e9dcc2;font-size:15px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  footer{display:flex;flex-wrap:wrap;gap:6px;padding:6px 8px;border-top:1px solid #4a3a20}
+  footer{padding:6px 8px;border-top:1px solid #4a3a20}
+  footer div{display:flex;flex-wrap:wrap;gap:6px}
+  #plus{margin-top:6px}
+  [hidden]{display:none!important}
   button{flex:1 1 auto;white-space:nowrap;padding:6px 4px;border:1px solid #6b5430;border-radius:6px;background:#2e2414;color:#f3e7cf;font:inherit;cursor:pointer}
   button:hover{background:#3d301a}
   button:focus-visible{outline:2px solid #f6d27a;outline-offset:1px}
@@ -3233,7 +3236,7 @@ async function openOverlay() {
     $("queueInfo").textContent = "Fenêtre flottante : ce navigateur ne la permet pas (essaie Chrome, Edge, Brave ou Opera à jour, sur ordinateur).";
     return;
   }
-  try { overlay = await documentPictureInPicture.requestWindow({ width: ENVOI ? 480 : 420, height: 160 }); }
+  try { overlay = await documentPictureInPicture.requestWindow({ width: 380, height: 170 }); }
   catch (e) { $("queueInfo").textContent = "Fenêtre flottante refusée par le navigateur."; return; }
   const d = overlay.document;
   d.title = "Dofublage";
@@ -3241,9 +3244,14 @@ async function openOverlay() {
   const st = d.createElement("style"); st.textContent = OVERLAY_CSS; d.head.append(st);
   d.body.innerHTML = `<header><span id="who">—</span><span id="state"></span></header><div id="bar"><i></i></div>
     <div id="txt"></div>
-    <footer><button id="p" type="button">Pause</button><button id="s" type="button">Passer</button><button id="c" type="button">Vider (0)</button><button id="k" type="button" title="Copier les 3 dernières répliques lues">Copier</button><button id="m" type="button">Bulle non lue</button>${ENVOI
-      ? '<button id="g" type="button">Signaler</button>' : ""}</footer><p id="annonce" class="sr" role="status"></p>`;
+    <footer><div><button id="p" type="button">Pause</button><button id="s" type="button">Passer</button><button id="o" type="button" aria-expanded="false" aria-controls="plus">Plus</button></div>
+    <div id="plus" hidden><button id="c" type="button">Vider (0)</button><button id="k" type="button" title="Copier les 3 dernières répliques lues">Copier</button><button id="m" type="button">Bulle non lue</button>${ENVOI
+      ? '<button id="g" type="button">Signaler</button>' : ""}</div></footer><p id="annonce" class="sr" role="status"></p>`;
   d.getElementById("p").onclick = togglePause;
+  d.getElementById("o").onclick = e => {   // les boutons moins utiles restent repliés
+    const plus = d.getElementById("plus"); plus.hidden = !plus.hidden;
+    e.currentTarget.textContent = plus.hidden ? "Plus" : "Moins"; e.currentTarget.setAttribute("aria-expanded", String(!plus.hidden));
+  };
   d.getElementById("k").onclick = e => copierReplique(overlay, e.currentTarget);
   const m = d.getElementById("m"); m.onclick = () => capturerBulleRatee(m);
   m.title = "Enregistre l'image du jeu sur ton ordinateur ; rien n'est envoyé" + (ENVOI ? " (tu pourras l'envoyer depuis la page)" : "");
