@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-jhZIOMa8hFcgVGOZmLIPvkzGvHFZNjuDywHGovFycQ0=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-4nfYCZ+YETdLgkvBMmhgSUGmYX5PBGS+FlQJ/s2bdyk=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -59,6 +59,7 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .outil .wrap,.annexes .wrap{max-width:820px}
 .live-tete{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;margin:2px 0 6px}
 .live-tete h1{font-size:clamp(32px,4vw,44px);margin:0}
+.ecoute{display:flex;flex-wrap:wrap;gap:8px}
 .btn.petit{font-size:15px;padding:0 14px}
 .btn.petit .ico{width:16px;height:16px;margin-right:7px;fill:currentColor;stroke:none}
 .live p.req{color:var(--mute);font-size:14.5px;margin:.5em 0 0}
@@ -254,7 +255,10 @@ button.lien:hover{color:#fff}
   <div class="live" id="enjeu">
     <div class="live-tete">
       <h1 id="titre">Voix des PNJ</h1>
+      <div class="ecoute">
       <button id="demo" type="button" class="btn petit" title="Trois répliques avec les vraies voix du site, sans Dofus ni téléchargement"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>Écouter un exemple</button>
+      <button id="comparer" type="button" class="btn petit" title="La même réplique avec une voix de ton appareil, puis avec une voix du site, sans rien télécharger"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 5.5v13l11-6.5z"/></svg>Comparer les voix</button>
+      </div>
     </div>
     <p class="accroche">Les dialogues, sans avoir à lire.</p>
     <p id="demoEtat" class="visually-hidden" role="status"></p>
@@ -375,7 +379,7 @@ button.lien:hover{color:#fff}
   <details><summary>Comment retirer les voix téléchargées ?</summary>
     <p>Bouton « Supprimer les voix téléchargées », dans « Réglages » : tout est effacé du navigateur.</p></details>
   <details><summary>Et sans télécharger les voix ?</summary>
-    <p>« Écouter un exemple » fait entendre les vraies voix du site, enregistrées d'avance. « Essayer sans télécharger », sous « Surveiller la fenêtre Dofus », lit le jeu avec les voix de ton ordinateur : ça montre comment la page marche, mais elles sont bien moins naturelles. Une fois les voix du site téléchargées, la page n'utilise plus qu'elles.</p></details>
+    <p>« Écouter un exemple » fait entendre les vraies voix du site, enregistrées d'avance. « Comparer les voix » lit la même réplique avec une voix de ton appareil, puis avec une voix du site. « Essayer sans télécharger », sous « Surveiller la fenêtre Dofus », lit le jeu avec les voix de ton ordinateur : ça montre comment la page marche, mais elles sont bien moins naturelles. Une fois les voix du site téléchargées, la page n'utilise plus qu'elles.</p></details>
   <details id="faqJeu" class="sansEnvoi"><summary>Un souci ? Une bulle n'est pas lue ? Un mot sonne mal ?</summary>
     <p>Écris-moi en jeu : <b>/w Jojotora</b> (Draconiros), avec le nom du PNJ et la phrase. Bulle non lue : dis-moi aussi où tu étais.</p></details>
   <details id="faqSignal" class="siEnvoi" hidden><summary>Un souci ? Une bulle n'est pas lue ? Un mot sonne mal ?</summary>
@@ -797,9 +801,10 @@ const sec = ms => (ms / 1000).toFixed(2).replace(".", ",") + " s";
 function demoAffiche(t) { $("demoNow").textContent = t || ""; }
 function annonceExemple(t) { $("demoEtat").textContent = t; }
 // Exemple en cours (le bouton devient « Arrêter l'exemple »), un de ses sons a démarré, minuteur des 3 s, message d'échec affiché.
-let exempleActif = false, exempleSon = false, demoErreur = false;
+// exempleBouton : celui des deux qui l'a lancé (« Écouter un exemple » ou « Comparer les voix »). exempleSons : sons démarrés.
+let exempleActif = false, exempleSons = 0, demoErreur = false, exempleBouton = "demo";
 function chronoVoix(item) {
-  if (item && item.demo) { exempleSon = true; demoAffiche(item.demo); }
+  if (item && item.demo) { exempleSons++; demoAffiche(item.demo); }
   const c = item && item.chrono; if (!c) return;
   item.chrono = null;
   const t = performance.now();
@@ -2560,9 +2565,10 @@ function usePocket() {
 }
 
 // Didascalies : voix narrateur du navigateur par défaut, ou une voix Pocket choisie dans la liste.
-// item.exemple : réplique enregistrée d'avance, jouée sans aucun moteur de voix.
+// item.exemple : réplique enregistrée d'avance, jouée sans aucun moteur de voix ; item.ordi : la même, dite par cette voix de l'appareil.
 function pocketFor(item) {
-  return item.exemple || usePocket() && (!item.narr || $("pocketNarr").value !== "browser" || $("engine").value === "web");
+  if (item.exemple) return !item.ordi;
+  return usePocket() && (!item.narr || $("pocketNarr").value !== "browser" || $("engine").value === "web");
 }
 
 function fillPocketVoices() {
@@ -2697,14 +2703,17 @@ function speakNext() {
 function speakBrowser(item) {
   speaking = true;
   const u = new SpeechSynthesisUtterance(item.text);
-  const v = currentVoice(item.narr, item.speaker);
+  const v = item.ordi || currentVoice(item.narr, item.speaker);
   if (v) { u.voice = v; u.lang = v.lang; } else { u.lang = "fr-FR"; }
   u.rate = parseFloat($("rate").value);
   u.onboundary = e => { item.said = e.charIndex / (item.text.length || 1); };   // avancement dans la phrase
   // Seulement pour la phrase en cours : une synthèse arrêtée de force (exemple muet) peut répondre après la suivante.
-  const next = () => { if (currentItem !== item) return; speaking = false; currentItem = null; speakNext(); };
+  let garde = 0;
+  const next = () => { clearTimeout(garde); if (currentItem !== item) return; speaking = false; currentItem = null; speakNext(); };
   u.onend = next; u.onerror = next;
-  u.onstart = () => chronoVoix(item);
+  u.onstart = () => { clearTimeout(garde); chronoVoix(item); };
+  // Comparaison : une voix de l'appareil qui ne démarre jamais ne doit pas bloquer la file.
+  if (item.ordi) garde = setTimeout(() => { if (currentItem === item && !paused) { speech.cancel(); next(); } }, 6000);
   speech.speak(u);
 }
 
@@ -2885,16 +2894,17 @@ let sceneSuivante = 0;
 const sonExemple = new Audio();   // un seul lecteur, débloqué au clic : Safari (iPhone) refuse un son lancé après coup
 const chargerExemple = f => fetch("exemples/" + f + ".mp3").then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); });
 function boutonExemple(actif) {
-  const b = $("demo");
-  b.lastChild.textContent = actif ? "Arrêter l'exemple" : "Écouter un exemple";
+  const b = $(exempleBouton), demo = exempleBouton === "demo";
+  b.lastChild.textContent = demo ? (actif ? "Arrêter l'exemple" : "Écouter un exemple") : actif ? "Arrêter" : "Comparer les voix";
   b.querySelector("path").setAttribute("d", actif ? "M7 7h10v10H7z" : "M8 5.5v13l11-6.5z");   // carré « stop », ou triangle « lecture »
 }
-function echecExemple() { const t = "L'exemple n'a pas pu être lu. Vérifie ta connexion, puis réessaie."; demoErreur = true; demoAffiche(t); annonceExemple(t); }
-// Fin de l'exemple : plus aucune de ses répliques, ni en cours ni en attente. Sans un seul son : on le dit.
+function echecExemple(t = "L'exemple n'a pas pu être lu. Vérifie ta connexion, puis réessaie.") { demoErreur = true; demoAffiche(t); annonceExemple(t); }
+// Fin de l'exemple : plus aucune de ses répliques, ni en cours ni en attente. Sans un seul son (ou s'il manque une des deux voix comparées) : on le dit.
 function finExemple() {
   if (!exempleActif || (currentItem && currentItem.exemple) || queue.some(it => it.exemple)) return;
   exempleActif = false; boutonExemple(false); annonceExemple("");
-  if (!exempleSon) echecExemple();
+  if (exempleBouton === "demo") { if (!exempleSons) echecExemple(); }
+  else if (exempleSons < 2) echecExemple("Une des deux voix n'a pas pu être lue. Réessaie, ou écoute l'exemple.");
 }
 // Arrêt de l'exemple (bouton, Échap) : seules ses répliques partent ; les bulles du jeu arrivées pendant
 // l'exemple, ou qui attendaient les voix, restent dans la file.
@@ -2904,25 +2914,44 @@ function arreterExemple() {
   if (currentItem && currentItem.exemple) stopCurrent();
   speakNext();
 }
-$("demo").addEventListener("click", () => {
-  if (exempleActif) return arreterExemple();
+// Lance l'exemple ou la comparaison ; repliques() donne les phrases, ou rien si elle a affiché pourquoi c'est impossible.
+function lancerExemple(bouton, etat, repliques) {
+  if (exempleActif) { const meme = exempleBouton === bouton; arreterExemple(); if (meme) return; }
   demoErreur = false; demoAffiche("");
+  const items = repliques();
+  if (!items) return;
   sonExemple.onended = sonExemple.onerror = sonExemple.onplaying = null;
   sonExemple.src = URL.createObjectURL(pcmToWav(new Float32Array(441), 22050));   // 20 ms de silence, dans le clic
   sonExemple.play().catch(() => {});
-  const scene = SCENES[sceneSuivante]; sceneSuivante = (sceneSuivante + 1) % SCENES.length;
   // En tête de file : les bulles en attente sont lues ensuite. La phrase en cours est coupée et la pause levée (en pause,
   // l'exemple ne jouait rien).
-  queue.unshift(...asDialogue(scene.map(([fichier, qui, text]) => {
-    const audio = chargerExemple(fichier); audio.catch(() => {});   // l'erreur est traitée au moment de la lecture
-    return { text, narr: false, speaker: "Exemple", exemple: true, audio,
-      demo: `${qui} : « ${text.replace(/ ([!?:])/g, "\u00a0$1")} »` };   // espaces insécables à l'affichage seulement
-  })));
-  exempleActif = true; exempleSon = false; boutonExemple(true); annonceExemple("Exemple en cours.");
+  queue.unshift(...asDialogue(items));
+  exempleBouton = bouton; exempleActif = true; exempleSons = 0; boutonExemple(true); annonceExemple(etat);
   if (speaking) stopCurrent();
   if (paused) { paused = false; speech.resume(); }
   speakNext();
-});
+}
+const enCitation = text => `« ${text.replace(/ ([!?:])/g, "\u00a0$1")} »`;   // espaces insécables à l'affichage seulement
+function repliqueExemple([fichier, qui, text], titre = qui) {
+  const audio = chargerExemple(fichier); audio.catch(() => {});   // l'erreur est traitée au moment de la lecture
+  return { text, narr: false, speaker: "Exemple", exemple: true, audio, demo: `${titre} : ${enCitation(text)}` };
+}
+$("demo").addEventListener("click", () => lancerExemple("demo", "Exemple en cours.", () => {
+  const scene = SCENES[sceneSuivante]; sceneSuivante = (sceneSuivante + 1) % SCENES.length;
+  return scene.map(r => repliqueExemple(r));
+}));
+// « Comparer les voix » : la même réplique avec une voix de l'appareil (la meilleure trouvée, du même sexe si possible), puis
+// avec celle du site, enregistrée d'avance. Une autre réplique à chaque clic.
+const COMPARAISONS = [[SCENES[2][2], "F"], [SCENES[0][2], "M"], [SCENES[0][0], "F"]];
+let comparaisonSuivante = 0;
+$("comparer").addEventListener("click", () => lancerExemple("comparer", "Comparaison en cours : une voix de ton appareil, puis une voix du site.", () => {
+  const [r, sexe] = COMPARAISONS[comparaisonSuivante], memeSexe = frenchVoices().filter(v => browserSex(v.name) === sexe);
+  const ordi = memeSexe.find(v => /Natural/i.test(v.name)) || memeSexe[0] || currentVoice(false) || frenchVoices()[0];
+  if (!ordi) { echecExemple("Ton appareil n'a pas de voix française à comparer. Tu peux écouter l'exemple."); return null; }
+  comparaisonSuivante = (comparaisonSuivante + 1) % COMPARAISONS.length;
+  return [{ text: r[2], narr: false, speaker: "Exemple", exemple: true, ordi, demo: `Voix de ton appareil : ${enCitation(r[2])}` },
+    repliqueExemple(r, "Voix du site")];
+}));
 $("narrVoice").addEventListener("change", () => localStorage.setItem("voixNarrateur", $("narrVoice").value));
 $("narr").value = localStorage.getItem("didascalies") || "skip";
 $("narr").addEventListener("change", () => localStorage.setItem("didascalies", $("narr").value));
