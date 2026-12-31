@@ -590,6 +590,9 @@
       .replace(/tɛʁakuʁjˈal/g, "tɛʁakuʁiˈal").replace(/kʁokobyʁjˈo/g, "kʁokobˈyːʁiˈo").replace(/aɛʁafˈal/g, "aˈeːʁafˈal")
       .replace(/aʁˈakn(?![əa-zɛɔøœɑˈ])/g, "aʁˈaknə").replace(/elɛmɑ̃tˈɔʁ/g, "elemɑ̃tˈɔʁ").replace(/ozamodˈas(?!s)/g, "ozamodˈass")
       .replace(/iɡnemikˈal/g, "iɡnˈemikˈal").replace(/maimˈan/g, "maˈimˈan").replace(/œ̃n (?=wabˈit|wakfˈu)/g, "œ̃ ")
+      // « Dofus » entendu « doflus » : u long, 57 -> 36 sur 112. Essayés, pas gardés : « Émeraude » avec un e (entendu
+      // « Meurode »), Kokillette (déjà comprise).
+      .replace(/dofˈys(?![a-zɛɔøœɑˈ])/g, "dofˈyːs")
       // « Euh », « Heu », « Meuh » : [ø] fermé, comme « deux » ; « Wouah » : un seul w.
       .replace(/(^| )(m?)ˈœ(?=[ ,.!?…]|$)/g, "$1$2ˈø").replace(/(^| )wwˈa/g, "$1wˈa")
       // « hips » : i allongé (« hiipsse »). Pas en tête de phrase : plusieurs voix y ajoutent un n (« nips »).
