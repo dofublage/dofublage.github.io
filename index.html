@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-LGbZzAv3N9dQUWt/Iz9Y8XmdVYO3ySdeUdpbhw9N/2I=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-i3TvqpgTmcHD93eKcH5VYyvVmWaLB1PT2iJXSjvJVho=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -260,7 +260,6 @@ button.lien:hover{color:#fff}
     <p id="demoEtat" class="visually-hidden" role="status"></p>
     <div class="acts row">
       <button id="watch" type="button" class="solid">Surveiller la fenêtre Dofus</button>
-      <button id="missed" type="button" hidden title="Enregistre l'image du jeu sur ton ordinateur, pour améliorer le repérage des bulles">Bulle non lue</button>
       <button id="missedSend" type="button" hidden>Envoyer le signalement</button>
     </div>
     <!-- Ce que « Surveiller » télécharge la première fois, dit avant le clic ; la barre et « Annuler » viennent ici. -->
@@ -270,10 +269,14 @@ button.lien:hover{color:#fff}
     <div class="row" id="ctrlRow" hidden>
       <button id="pause" type="button">Pause</button>
       <button id="skip" type="button">Passer la phrase</button>
+      <button id="overlayOn" type="button" title="Petite fenêtre toujours au premier plan, à poser sur le jeu (Chrome, Edge, Brave ou Opera sur ordinateur)">Fenêtre flottante</button>
+      <button id="plusBtn" type="button" aria-expanded="false" aria-controls="plusRow">Plus</button>
+    </div>
+    <div class="row" id="plusRow" hidden>
       <button id="stopVoice" type="button">Vider la file</button>
+      <button id="missed" type="button" hidden title="Enregistre l'image du jeu sur ton ordinateur, pour améliorer le repérage des bulles">Bulle non lue</button>
       <button id="copyLast" type="button" title="Copie les 3 dernières répliques lues, leur PNJ et le texte envoyé à la voix : à m'envoyer si une prononciation sonne mal">Copier les répliques</button>
       <button id="signal" type="button" hidden title="M'envoie une réplique mal prononcée">Signaler</button>
-      <button id="overlayOn" type="button" title="Petite fenêtre toujours au premier plan, à poser sur le jeu (Chrome, Edge, Brave ou Opera sur ordinateur)">Fenêtre flottante</button>
     </div>
     <p id="queueInfo" class="stats" aria-live="polite"></p>
     <p id="npcInfo" class="stats" aria-live="polite"></p>
@@ -359,7 +362,7 @@ button.lien:hover{color:#fff}
   <h3 id="h-faq" class="visually-hidden">Questions fréquentes</h3>
   <div class="faq">
   <details><summary>Comment ça marche ?</summary>
-    <p>Lance Dofus en laissant sa fenêtre visible, clique sur « Surveiller la fenêtre Dofus », choisis la fenêtre du jeu puis « Partager ». La première fois, la page télécharge aussi les voix. Parle à un PNJ : la bulle est lue avec sa voix. « Fenêtre flottante » permet d'utiliser Pause, Passer et Vider au-dessus du jeu.</p></details>
+    <p>Lance Dofus en laissant sa fenêtre visible, clique sur « Surveiller la fenêtre Dofus », choisis la fenêtre du jeu puis « Partager ». La première fois, la page télécharge aussi les voix. Parle à un PNJ : la bulle est lue avec sa voix. « Fenêtre flottante » garde Pause et Passer au-dessus du jeu.</p></details>
   <details><summary>C'est gratuit ? Faut-il un compte ?</summary>
     <p>Gratuit et sans compte. C'est un projet de fan, non officiel.</p></details>
   <details><summary>La page touche-t-elle au jeu ?</summary>
@@ -381,7 +384,7 @@ button.lien:hover{color:#fff}
   <details id="faqJeu" class="sansEnvoi"><summary>Un souci ? Une bulle n'est pas lue ? Un mot sonne mal ?</summary>
     <p>Écris-moi en jeu : <b>/w Jojotora</b> (Draconiros), avec le nom du PNJ et la phrase. Bulle non lue : dis-moi aussi où tu étais.</p></details>
   <details id="faqSignal" class="siEnvoi" hidden><summary>Un souci ? Une bulle n'est pas lue ? Un mot sonne mal ?</summary>
-    <p>Signale-le depuis cette page. Bulle non lue : clique sur « Bulle non lue », puis sur « Envoyer le signalement » (l'image du jeu part seulement si tu coches la case). Mot mal prononcé : clique sur « Signaler » et choisis la réplique. Autre souci : clique sur <button type="button" id="faqMsg" class="lien">Écrire un message</button>. Tout arrive dans un dépôt privé que je suis seul à lire.</p></details>
+    <p>Signale-le depuis cette page. Pendant la surveillance, ouvre « Plus ». Bulle non lue : clique sur « Bulle non lue », puis sur « Envoyer le signalement » (l'image du jeu part seulement si tu coches la case). Mot mal prononcé : clique sur « Signaler » et choisis la réplique. Autre souci : clique sur <button type="button" id="faqMsg" class="lien">Écrire un message</button>. Tout arrive dans un dépôt privé que je suis seul à lire.</p></details>
   <details><summary>D'où viennent les voix ?</summary>
     <p>Elles ont été entraînées pour ce site, à partir d'enregistrements de voix sous licence libre (lecteurs français de livres audio, dons de voix). Aucune voix réelle n'a été copiée sans accord. Détails et crédits dans « Sécurité » (jeu de données CML-TTS et dons de voix Kyutai).</p></details>
 </div>
@@ -407,14 +410,14 @@ button.lien:hover{color:#fff}
       <thead><tr><th scope="col">Voix</th><th scope="col">Provenance</th><th scope="col">Taille du modèle</th><th scope="col">Licence</th><th scope="col">Empreinte SHA-256 du modèle</th></tr></thead>
       <tbody></tbody></table></div>
     <p class="stats">En plus des voix, la page utilise trois bibliothèques de fonctionnement (faire parler les voix, passer du texte aux sons, lire l'image : onnxruntime-web 1.22.0, piper-phonemize et tesseract.js) et les polices Cinzel et Inter : toutes hébergées sur ce site (licences libres, détail sur <a href="https://github.com/dofublage/dofublage.github.io/blob/main/lib/LISEZ-MOI.md" target="_blank" rel="noopener">GitHub</a>).</p>
-    <p class="stats"><b>Crédits des voix</b> (CC BY 4.0) : modèle de départ SIWIS (Piper, rhasspy) ; lecteurs du jeu de données CML-TTS (via kyutai/tts-voices) ; voix VCTK, pour la première version du modèle (Centre for Speech Technology Research, université d'Édimbourg) ; voix Javert (dons de voix Kyutai, CC0) ; voix de départ (Pocket TTS, Kyutai, CC BY 4.0). Modèle entraîné par le projet Dofus Sylvestre.</p>
+    <p class="stats"><b>Crédits des voix</b> (CC BY 4.0) : modèle de départ SIWIS (Piper, rhasspy) ; lecteurs du jeu de données CML-TTS (via kyutai/tts-voices) ; voix VCTK, pour la première version du modèle (Centre for Speech Technology Research, université d'Édimbourg) ; voix Javert (dons de voix Kyutai, CC0) ; voix de départ (Pocket TTS, Kyutai, CC BY 4.0). Modèle entraîné par le projet Dofublage.</p>
   </details>
 </section>
 </details></section>
 
 <section class="bloc" aria-labelledby="h-reglages">
 <details class="card adv" id="reglages">
-  <summary><h2 id="h-reglages">Réglages</h2><span class="stats">voix du site, lecture, raccourcis</span></summary>
+  <summary><h2 id="h-reglages">Réglages</h2><span class="stats">voix du site, lecture</span></summary>
 <section class="sub" aria-labelledby="h-choix" id="voixSite">
   <h3 id="h-choix">Les voix du site</h3>
   <p>14 voix françaises entraînées pour ce site, téléchargées une seule fois (environ 85 Mo) et gardées par le navigateur. Une fois téléchargées, ce sont les seules voix utilisées.</p>
@@ -466,19 +469,9 @@ button.lien:hover{color:#fff}
   </div>
 </section>
 
-<section class="sub" aria-labelledby="h-keys">
-  <h3 id="h-keys">Raccourcis clavier</h3>
-  <p id="keysHelp">Ils marchent aussi quand le jeu a le focus, grâce au serveur local.</p>
+<section class="sub outilDev" aria-labelledby="h-lus">
+  <h3 id="h-lus">Dialogues lus</h3>
   <div class="row">
-    <span class="opt"><span id="lblSkip">Passer la phrase</span> <button type="button" id="keySkip" data-action="skip" aria-labelledby="lblSkip keySkip">Choisir…</button></span>
-    <span class="opt"><span id="lblClear">Vider la file</span> <button type="button" id="keyClear" data-action="clear" aria-labelledby="lblClear keyClear">Choisir…</button></span>
-  </div>
-  <div class="row">
-    <button type="button" id="keysReset">Retirer les raccourcis</button>
-    <span id="keysInfo" class="stats" aria-live="polite"></span>
-  </div>
-  <h3 style="margin-top:1.2em" class="outilDev">Dialogues lus</h3>
-  <div class="row outilDev">
     <button id="export" type="button">Exporter les bulles lues (0)</button>
   </div>
 </section>
@@ -1039,7 +1032,7 @@ async function startWatch() {
   stream = await captureDofus({ frameRate: 20 });
   video.srcObject = stream; await video.play();
   stream.getVideoTracks()[0].addEventListener("ended", stopWatch);
-  $("watch").textContent = "Arrêter la surveillance"; $("missed").hidden = false; $("ctrlRow").hidden = false; $("comparer").hidden = true; updateQueueInfo();
+  $("watch").textContent = "Arrêter la surveillance"; $("missed").hidden = false; $("ctrlRow").hidden = false; ouvrirPlus(false); $("comparer").hidden = true; updateQueueInfo();
   placerEncadre();
   // Minuteur dans un Web Worker : les navigateurs ralentissent fortement les minuteurs
   // d'un onglet en arrière-plan, pas ceux d'un worker. La surveillance continue pendant le jeu.
@@ -1061,7 +1054,7 @@ function stopWatch() {
   timer = null;
   if (stream) stream.getTracks().forEach(t => t.stop());
   stream = null; lastSig = null; stableCount = 0;
-  $("watch").textContent = "Surveiller la fenêtre Dofus"; $("missed").hidden = true; $("ctrlRow").hidden = true;
+  $("watch").textContent = "Surveiller la fenêtre Dofus"; $("missed").hidden = true; $("ctrlRow").hidden = true; ouvrirPlus(false);
   placerEncadre();
   // Surveillance arrêtée : plus de signalement de bulle en attente (sauf s'il est en cours de saisie : voir « close »).
   if (!$("dlgBul").open) { $("missedSend").hidden = true; imageRatee = imageJointe = null; }
@@ -1099,6 +1092,12 @@ function capturerBulleRatee(bouton) {
   $("queueInfo").textContent = "Image enregistrée dans tes téléchargements (rien n'a été envoyé)." + (gardee ? " Prête pour « Envoyer le signalement »." : "");
 }
 $("missed").addEventListener("click", () => capturerBulleRatee());
+// « Plus » : les boutons moins courants (vider, bulle non lue, copier, signaler), comme dans la fenêtre flottante.
+function ouvrirPlus(oui) {
+  $("plusRow").hidden = !oui;
+  $("plusBtn").textContent = oui ? "Moins" : "Plus"; $("plusBtn").setAttribute("aria-expanded", String(oui));
+}
+$("plusBtn").addEventListener("click", () => ouvrirPlus($("plusRow").hidden));
 
 function grabFrame() {
   const W = video.videoWidth, H = video.videoHeight;
@@ -2519,10 +2518,8 @@ async function checkPocket() {
     const r = await fetch(POCKET + "/voices", { signal: AbortSignal.timeout(2000) });
     const d = await r.json();
     serverVoices = d.voices; serverInfo = d.info || {}; serverUp = true;
-    if (!keysSent) sendKeys();   // à chaque (re)démarrage du serveur, on lui redonne les raccourcis
   } catch (e) {
     serverUp = false; serverVoices = null;
-    if (keysSent) { keysSent = false; keysGlobal = {}; renderKeys(); }
   }
   refreshVoices(); engineStatus();
 }
@@ -2736,7 +2733,6 @@ function reglagesUtiles() {
 {
   $("perNpc").addEventListener("change", reglagesUtiles); $("narr").addEventListener("change", reglagesUtiles);
   setTimeout(reglagesUtiles);   // après la reprise des choix gardés dans le navigateur
-  $("keysHelp").textContent = "Ils marchent seulement quand cet onglet est au premier plan : quand Dofus est devant, utilise la fenêtre flottante (Chrome, Edge, Brave ou Opera).";
   $("fullHosted").hidden = false;
 }
 $("engine").addEventListener("change", () => {
@@ -3105,7 +3101,7 @@ $("bulAnn").addEventListener("click", () => $("dlgBul").close());
 // Après un envoi réussi, « Envoyer le signalement » disparaît : le focus revient sur un bouton visible.
 $("dlgBul").addEventListener("close", () => {
   if (!timer) { $("missedSend").hidden = true; imageRatee = imageJointe = null; }   // surveillance arrêtée entre-temps
-  if ($("missedSend").hidden) ($("missed").hidden ? $("watch") : $("missed")).focus();
+  if ($("missedSend").hidden) ($("missed").hidden ? $("watch") : $("plusRow").hidden ? $("plusBtn") : $("missed")).focus();
 });
 // Pendant la réduction, « Envoyer » est grisé : l'image cochée part toujours avec le signalement.
 $("bulImg").addEventListener("change", async () => {
@@ -3163,7 +3159,6 @@ function navigateurCourt() {
 let msgNav = "", msgEtat = "", msgEnvoye = false;
 function ouvrirMessage() {
   if ($("dlgMsg").open) return;
-  if (capturing) { capturing = null; renderKeys(); }   // un raccourci en cours de choix prendrait les lettres tapées
   if (msgEnvoye) { $("msgTexte").value = ""; msgEnvoye = false; }
   $("msgPiege").value = ""; $("msgTexte").removeAttribute("aria-invalid");
   msgNav = navigateurCourt(); msgEtat = $("status").textContent.replace(/\s+/g, " ").trim().slice(0, 300);
@@ -3326,93 +3321,7 @@ function renderProgress() {
 }
 setInterval(renderProgress, 150);                                             // au départ : Pause, Passer et Vider grisés
 
-// ---------- Raccourcis clavier ----------
-// Une page ne reçoit les touches que si elle est au premier plan : pendant le jeu, c'est Dofus qui les a.
-// Le serveur local enregistre donc les touches auprès de Windows (raccourcis globaux) et prévient
-// la page par un flux d'événements. Sans serveur, les touches marchent seulement quand la page a le focus.
-const KEYS_KEY = "raccourcis";
-let keys = JSON.parse(localStorage.getItem(KEYS_KEY) || "{}");   // { skip: "ctrl+F8", clear: "F9" }
-// Touches qui servent à naviguer ou à activer les boutons : jamais des raccourcis (Tab gardé bloquait le clavier sur toute
-// la page, même après rechargement). Celles déjà gardées sont retirées.
-const toucheRefusee = c => /(^|\+)Tab$/.test(c) || ["Enter", "NumpadEnter", "Space"].includes(c);
-if (Object.values(keys).some(toucheRefusee)) {
-  for (const a of Object.keys(keys)) if (toucheRefusee(keys[a])) delete keys[a];
-  try { localStorage.setItem(KEYS_KEY, JSON.stringify(keys)); } catch (e) {}
-}
-let keysGlobal = {};          // raccourcis acceptés par le serveur
-let keysSent = false, events = null, capturing = null;
-const KEY_ACTIONS = { skip: stopCurrent, clear: clearQueue };
-const KEY_BUTTONS = { skip: "keySkip", clear: "keyClear" };
-
-function comboOf(e) {
-  const mods = [e.ctrlKey && "ctrl", e.altKey && "alt", e.shiftKey && "shift", e.metaKey && "win"].filter(Boolean);
-  return [...mods, e.code].join("+");
-}
-function prettyCombo(c) {
-  return c.split("+").map(p => ({ ctrl: "Ctrl", alt: "Alt", shift: "Maj", win: "Win" })[p] ||
-    p.replace(/^Key/, "").replace(/^Digit/, "").replace(/^Numpad/, "Pavé num. ")).join(" + ");
-}
-
-function renderKeys(msg) {
-  for (const [a, id] of Object.entries(KEY_BUTTONS)) {
-    $(id).textContent = capturing === a ? "Appuie sur une touche… (Échap : annuler)" : (keys[a] ? prettyCombo(keys[a]) : "Choisir…");
-  }
-  if (msg !== undefined) { $("keysInfo").textContent = msg; return; }
-  const set = Object.keys(keys).filter(a => keys[a]);
-  if (!set.length) { $("keysInfo").textContent = ""; return; }
-  const global = set.every(a => keysGlobal[a] === keys[a]);
-  $("keysInfo").textContent = global ? "Actifs partout, même en jeu."
-    : !serverUp ? (HOSTED ? "Touches actives seulement quand cet onglet est au premier plan (pas quand le jeu est devant)." : "Sans serveur local : touches actives seulement quand cette page a le focus.")
-    : "Certaines touches ne marchent que quand cette page a le focus.";
-}
-
-async function sendKeys() {
-  if (!serverUp) { keysSent = false; keysGlobal = {}; renderKeys(); return; }
-  try {
-    const r = await fetch(POCKET + "/hotkeys", {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(keys)
-    });
-    const d = await r.json();
-    keysGlobal = d.actifs || {}; keysSent = true;
-    const err = Object.entries(d.erreurs || {}).map(([a, m]) => `${a === "skip" ? "Passer" : "Vider"} : ${m}`);
-    renderKeys(err.length ? err.join(" ; ") + "." : undefined);
-  } catch (e) { keysSent = false; keysGlobal = {}; renderKeys(); }
-  if (!events) {
-    events = new EventSource(POCKET + "/events");
-    events.onmessage = ev => { const f = KEY_ACTIONS[ev.data]; if (f) f(); };
-    events.onerror = () => { if (!serverUp) { events.close(); events = null; } };
-  }
-}
-
-for (const [a, id] of Object.entries(KEY_BUTTONS)) {
-  $(id).addEventListener("click", () => { capturing = capturing === a ? null : a; renderKeys(); });
-}
-$("keysReset").addEventListener("click", () => {
-  keys = {}; localStorage.removeItem(KEYS_KEY); capturing = null; sendKeys(); renderKeys();
-});
-document.addEventListener("keydown", e => {
-  if (capturing) {
-    if (["Control", "Alt", "Shift", "Meta"].includes(e.key)) return;   // attendre la vraie touche
-    // Tab ou Maj+Tab : on quitte le bouton. La capture est annulée et le focus avance normalement.
-    if (e.key === "Tab") { capturing = null; renderKeys(); return; }
-    e.preventDefault();
-    if (e.code !== "Escape" && toucheRefusee(comboOf(e))) return renderKeys("Entrée et Espace servent aux boutons : choisis une autre touche.");
-    if (e.code !== "Escape") {
-      const combo = comboOf(e), other = Object.keys(keys).find(a => a !== capturing && keys[a] === combo);
-      if (other) delete keys[other];                                     // une touche = une action
-      keys[capturing] = combo;
-      localStorage.setItem(KEYS_KEY, JSON.stringify(keys));
-    }
-    capturing = null; renderKeys(); sendKeys();
-    return;
-  }
-  // Page au premier plan et touche non captée par Windows : on agit ici.
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
-  const combo = comboOf(e);
-  const a = Object.keys(keys).find(k => keys[k] === combo && keysGlobal[k] !== combo);
-  if (a) { e.preventDefault(); KEY_ACTIONS[a](); }
-});
-renderKeys();
+localStorage.removeItem("raccourcis");   // raccourcis clavier retirés le 31/12/2026
 
 // ---------- Atelier d'écoute des voix ----------
 // Une voix à la fois : on l'écoute, on la note (qualité, sexe, âge, exclusion). Les notes sont
@@ -3532,7 +3441,7 @@ for (const b of document.querySelectorAll("#atButtons [data-note]")) {
   b.addEventListener("click", () => atNote(b.dataset.note, b.dataset.val));
 }
 document.addEventListener("keydown", e => {
-  if (!$("atelier").open || capturing || e.ctrlKey || e.altKey || e.metaKey) return;
+  if (!$("atelier").open || e.ctrlKey || e.altKey || e.metaKey) return;
   if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
   // seulement quand on travaille dans l'atelier (ou sans rien de sélectionné), pas ailleurs dans la page
   if (e.target !== document.body && !$("atelier").contains(e.target)) return;
@@ -3579,7 +3488,7 @@ $("essaiPc").addEventListener("click", () => {
   $("watch").focus({ preventScroll: true });   // le lien se cache pendant la surveillance
   surveillerDemo();
 });
-// Échap : arrête l'exemple (pas pendant le choix d'un raccourci ni dans une fenêtre de dialogue).
+// Échap : arrête l'exemple (pas dans une fenêtre de dialogue).
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || e.defaultPrevented || document.querySelector("dialog[open]")) return;
   if (exempleActif) { e.preventDefault(); arreterExemple(); }
