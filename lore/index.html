@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-rbvoESjiqJ7+G75FJeGWuPlv1CtmjCsUc+FoCmOMOJ4=' 'sha256-H9EVkXSLUztrdpEGnvnjuo96uU0ASr2K2iBNQDNjfI4=' 'sha256-+xXpXU4R3AQlRULLLsT6/Pk+hWARNkPDxHZhE1ZHG0Q=' 'sha256-mmzO0VGkMgBILMpWDR1AWRBrJ4ftJ0qmUjulwoHuszU=' 'sha256-1xb9Y8vpaopFEpL6jPhTgtg/Ir/hrneul62Z+R6wT50='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' https://abacus.jasoncameron.dev; media-src blob:; worker-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-NlIPViALwvNXrUbl8O/kOrXWVcQzqr8tRsN7x5eIDMk=' 'sha256-rbvoESjiqJ7+G75FJeGWuPlv1CtmjCsUc+FoCmOMOJ4=' 'sha256-ZHrWkcjcWO2t0f4sbbSG6D1Jp/46rA1EHA/5RAZQ8mU=' 'sha256-+xXpXU4R3AQlRULLLsT6/Pk+hWARNkPDxHZhE1ZHG0Q=' 'sha256-mmzO0VGkMgBILMpWDR1AWRBrJ4ftJ0qmUjulwoHuszU=' 'sha256-1xb9Y8vpaopFEpL6jPhTgtg/Ir/hrneul62Z+R6wT50='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' https://abacus.jasoncameron.dev; media-src blob:; worker-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -915,11 +915,12 @@ const Lecteur=(()=>{
     c.querySelectorAll("a.cref").forEach(x=>x.replaceWith("\u0001"+x.textContent+"\u0002"));
     let t=c.textContent.replace(/\s+/g," ");
     t=t.replace(/\s*\(\s*(?:voir\s*)?(?:(?:au |aux |le |les )?chapitres?\s*)?(?:\u0001[^\u0002]*\u0002\s*(?:,|et)?\s*)+\)/g,"")
+       .replace(/\s*,\s*voir\s+(?:au |aux |le |les )?chapitres?\s*(?:\u0001[^\u0002]*\u0002\s*(?:,|et)?\s*)+(?=\))/g,"")   // « (quête « … », voir chapitre II) » : la quête reste
        .replace(/[\u0001\u0002]/g,"")
        .replace(/[^.]*©\s*Ankama[^.]*\.?/g,"").replace(/\s+([.,;:!?])/g,"$1").replace(/\s+/g," ").trim();
     return t;
   }
-  function decouper(t){const out=[];for(const ph of t.match(/(?:[^.!?…]|\.(?=[\p{L}\d]))+[.!?…»"]*\s*/gu)||[]){const x=ph.trim();if(!x)continue;
+  function decouper(t){const out=[];for(const ph of t.match(/(?:[^.!?…]|\.(?=[\p{L}\d]))+(?:[.!?…"]|\s*»)*\s*/gu)||[]){const x=ph.trim();if(!x)continue;
     if(out.length&&(out[out.length-1].length+x.length<160))out[out.length-1]+=" "+x;else out.push(x)}return out}
   // Portée : "ch" = le récit du chapitre (sans le parcours de quêtes), "suite" = tout le parcours, "q-N-k" = une seule quête.
   function collecter(){

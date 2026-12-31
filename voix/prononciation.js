@@ -580,6 +580,14 @@
       // « chez Milone », « chez mon frère », « chez nous » : « chez » trop faible, collé au mot suivant (« Chimilone », « Chine »).
       // Accentué : reconnu 49 -> 63 fois sur 66 (6 phrases, 11 voix, 31/12). Pas ailleurs : aucun gain, et « chez ma / maître » y perd.
       .replace(/(^|[ -])ʃe (?=m[ˈˌ]?(?:i|ɔ̃)|n[ˈˌ]?u)/g, "$1ʃˈe ")
+      // « l'ennui » dit « la nuit » : début du mot accentué. Reconnu 42 -> 50 fois sur 54 (3 phrases, 14 voix, 31/12).
+      // Seulement après « l' » : aucun gain sur « d'ennui », « des ennuis », « m'ennuient ».
+      .replace(/(^|[ -])lɑ̃nyˈi(?=[ ,;:.!?…]|$)/g, "$1lˈɑ̃nyˈi")
+      // Noms du jeu mal dits, reconnus par l'écoute automatique (2 phrases neuves, 14 voix, 31/12), sur 28 :
+      // Terrakourial 11 -> 18, Crocoburio 1 -> 19, Aerafal 0 -> 23, arakne 3 -> 20, Elementor 3 -> 28, Osamodas 11 -> 17.
+      // Pas étendu aux autres mots en « -os » (Draconiros, Nimbos) ni en « -ille » : aucun gain net.
+      .replace(/tɛʁakuʁjˈal/g, "tɛʁakuʁiˈal").replace(/kʁokobyʁjˈo/g, "kʁokobˈyːʁiˈo").replace(/aɛʁafˈal/g, "aˈeːʁafˈal")
+      .replace(/aʁˈakn(?![əa-zɛɔøœɑˈ])/g, "aʁˈaknə").replace(/elɛmɑ̃tˈɔʁ/g, "elemɑ̃tˈɔʁ").replace(/ozamodˈas(?!s)/g, "ozamodˈass")
       // « Euh », « Heu », « Meuh » : [ø] fermé, comme « deux » ; « Wouah » : un seul w.
       .replace(/(^| )(m?)ˈœ(?=[ ,.!?…]|$)/g, "$1$2ˈø").replace(/(^| )wwˈa/g, "$1wˈa")
       // « hips » : i allongé (« hiipsse »). Pas en tête de phrase : plusieurs voix y ajoutent un n (« nips »).
