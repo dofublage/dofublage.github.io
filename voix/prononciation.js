@@ -335,9 +335,10 @@
     .replace(/(?<!(?:plus |[Nn]'))\b([Ee]n) plus(?= \p{L})(?! (?:grand|petit|gros|beau|bel|joli|fort|faible|haut|bas|long|court|vieux|vieil|jeune|négligé|faisandé|moche|laid|bête|stupide|idiot|puissant|rapide|lent|sombre|clair|cher|mieux|riche|pauvre|difficile|facile|méchant|résistant|solide|vite|tard|tôt|loin|simple|compliqué|froid|chaud|mauvais|bon|dur|léger|lourd|rare|dangereu|drôle|ou moins)[a-zé]*(?!\p{L}))/gu,
       (m, e, i, t) => e + " plusse" + (/(?:^|[.!?…;:,«»"—–]\s*|(?<!\p{L})(?:[Ee]t|[Mm]ais|[Ss]i|[Cc]ar) |[Qq]u')$/u.test(t.slice(0, i)) &&
         !/^ (?:du|des|de|d'|en)(?!\p{L})/u.test(t.slice(i + m.length)) ? "," : ""))
-    // « burger » lu « burjé » (« hamburger » est juste) ; « gigowatts » : g dur comme dans gigaoctet.
+    // « burger » lu « burjé » (« hamburger » est juste) ; « giga- », « gigo- » devant une unité : « jiga », « jigo » (à son oreille, 31/12).
     .replace(/(?<!\p{L})([Bb])urger(s?)(?!\p{L})/gu, "$1eurgueur$2")
-    .replace(/(?<!\p{L})([Gg])ig([ao])watt(s?)(?!\p{L})/gu, (m, g, v, p) => g + "uig" + (v === "a" ? "a-ou" : "o") + (v === "a" ? "atte" : "watte") + p)
+    .replace(/(?<!\p{L})([Gg])ig([ao])watt(s?)(?!\p{L})/gu, (m, g, v, p) => (g === "G" ? "J" : "j") + "ig" + (v === "a" ? "awatte" : "owatte") + p)
+    .replace(/(?<!\p{L})([Gg])iga(?!nt)/gu, (m, g) => (g === "G" ? "J" : "j") + "iga")
     // « Ça mme dit » (faute du jeu) : lu « madame ». « Mouarf » : lu sans son f.
     .replace(/(?<!\p{L})mme(?= (?:dit|dis|semble|faut|fait|va|plaît)(?!\p{L}))/gu, "me")
     .replace(/(?<!\p{L})([Mm])ouarf(?!\p{L})/gu, "$1ouarfe")
@@ -593,6 +594,13 @@
       // « Dofus » entendu « doflus » : u long, 57 -> 36 sur 112. Essayés, pas gardés : « Émeraude » avec un e (entendu
       // « Meurode »), Kokillette (déjà comprise).
       .replace(/dofˈys(?![a-zɛɔøœɑˈ])/g, "dofˈyːs")
+      // « tourmenté » entendu « tournanté » : accent sur « tour », 15 -> 22 sur 28.
+      .replace(/(?<![a-zɛɔøœɑ])tuʁmɑ̃tˈe/g, "tˈuʁmɑ̃tˈe")
+      // « Tu as cassé ma porte, | et en plus… » : à l'endroit où la phrase est coupée, le t de « -rte » se perdait (« ma por »).
+      // Un e léger, qu'on n'entend pas : t perdus 31 -> 1 sur 140 (v3d), 19 -> 0 (essai-gl-e2) ; 10 phrases neuves, 14 voix, 31/12.
+      .replace(/ʁt$/, "ʁtə")
+      // « jungle » : dit « jeingle », avec le son de « hein » (à son oreille, 31/12).
+      .replace(/ʒ([ˈˌ]?)œ̃(?=ɡl)/g, "ʒ$1ɛ̃")
       // « Euh », « Heu », « Meuh » : [ø] fermé, comme « deux » ; « Wouah » : un seul w.
       .replace(/(^| )(m?)ˈœ(?=[ ,.!?…]|$)/g, "$1$2ˈø").replace(/(^| )wwˈa/g, "$1wˈa")
       // « hips » : i allongé (« hiipsse »). Pas en tête de phrase : plusieurs voix y ajoutent un n (« nips »).
