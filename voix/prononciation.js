@@ -329,11 +329,27 @@
     // « De plus, », « une fois de plus. », « en plus, », « en plus de » : « plus » veut dire « en outre », on dit « pluss »
     // (l'outil dit toujours « plu »). Pas dans « de plus en plus », « en plus grand », « plus de dix » (« plu », juste).
     .replace(/(?<!plus )\b([Dd]e|[Ee]n) plus(?=\s*[,.!?…;:]|\s*$)/g, "$1 plusse").replace(/(?<!plus )\b([Ee]n) plus(?= de\b| d')/g, "$1 plusse")
+    // « En plus j'ai faim », « mais en plus vous êtes… », « un atout en plus pour nous », « en plus du loyer », « dis-m'en plus
+    // sur… » : même sens (« en outre », « davantage »), même son. En tête de phrase, une virgule : sans elle, le « s » se colle au
+    // mot suivant (« plusse j'ai »). Pas « n'en plus finir » (négation) ni « en plus grand, négligé… » (comparaison).
+    .replace(/(?<!(?:plus |[Nn]'))\b([Ee]n) plus(?= \p{L})(?! (?:grand|petit|gros|beau|bel|joli|fort|faible|haut|bas|long|court|vieux|vieil|jeune|négligé|faisandé|moche|laid|bête|stupide|idiot|puissant|rapide|lent|sombre|clair|cher|mieux|riche|pauvre|difficile|facile|méchant|résistant|solide|vite|tard|tôt|loin|simple|compliqué|froid|chaud|mauvais|bon|dur|léger|lourd|rare|dangereu|drôle|ou moins)[a-zé]*(?!\p{L}))/gu,
+      (m, e, i, t) => e + " plusse" + (/(?:^|[.!?…;:,«»"—–]\s*|(?<!\p{L})(?:[Ee]t|[Mm]ais|[Ss]i|[Cc]ar) |[Qq]u')$/u.test(t.slice(0, i)) &&
+        !/^ (?:du|des|de|d'|en)(?!\p{L})/u.test(t.slice(i + m.length)) ? "," : ""))
+    // « burger » lu « burjé » (« hamburger » est juste) ; « gigowatts » : g dur comme dans gigaoctet.
+    .replace(/(?<!\p{L})([Bb])urger(s?)(?!\p{L})/gu, "$1eurgueur$2")
+    .replace(/(?<!\p{L})([Gg])ig([ao])watt(s?)(?!\p{L})/gu, (m, g, v, p) => g + "uig" + (v === "a" ? "a-ou" : "o") + (v === "a" ? "atte" : "watte") + p)
+    // « Ça mme dit » (faute du jeu) : lu « madame ». « Mouarf » : lu sans son f.
+    .replace(/(?<!\p{L})mme(?= (?:dit|dis|semble|faut|fait|va|plaît)(?!\p{L}))/gu, "me")
+    .replace(/(?<!\p{L})([Mm])ouarf(?!\p{L})/gu, "$1ouarfe")
     // « en savoir plus. », « encore plus ! », « beaucoup plus, », « un peu plus » en fin de groupe : « plus » veut dire
     // « davantage », on dit « pluss » (l'outil dit « plu » même devant la ponctuation). Seulement après ces mots, où ce
     // n'est jamais la négation ; pas « J'en veux plus ! » (ambigu). Dans une phrase négative (« je ne peux pas en dire
     // plus », « je n'en sais pas plus »), on dit « plu » : pas de « ne », « n' » plus tôt dans le même morceau de phrase.
     .replace(/(?<!(?:^|[^\p{L}])[Nn](?:e |')[^.!?…;:,]*)(?<![\p{L}'-])((?:[Uu]n (?:petit )?peu|[Bb]eaucoup|[Vv]oire|[Ee]ncore|[Ee]n (?:savoir|dire|apprendre)(?: un peu)?) )plus(?=\s*(?:[.!?…,;:]|$))/gu, "$1plusse")
+    // Même mot suivi d'une suite : « en savoir plus à leur sujet », « en apprendre un peu plus sur… », « il en faut plus pour… »,
+    // « une raison de plus pour… », « rien de plus que… ». Toujours sans négation avant, et pas « de plus en plus », « plus tard ».
+    .replace(/(?<!(?:^|[^\p{L}])(?:[Nn](?:e |')|[Ss]ans |[Jj]amais )[^.!?…;:,]*)(?<![\p{L}'-])((?:[Ee]n |[mtsl]'en |[Dd]'en )(?:(?:savoir|sais|sait|savez|savons|saurai|sauras|saura|saurez|saurons|dire|dis|dit|dites|dirai|dira|dirais|apprendre|appris|apprends|apprendrai|apprendras|apprendra|apprendrez|découvrir|raconter|faut|faudra|faudrait|fallait|faire|fait|fera|ferai) )(?:un (?:petit )?peu |bien |beaucoup )?)plus(?= (?:à|au|aux|sur|pour|dans|avec|que|si|mais|et|quand|lorsque|chez|en|par)(?!\p{L})| qu'| ici(?!\p{L}))/gu, "$1plusse")
+    .replace(/(?<!(?:^|[^\p{L}])(?:[Nn](?:e |')|[Ss]ans |[Jj]amais )[^.!?…;:,]*)(?<!(?:plus|le|la|les) )(?<![\p{L}'-])(de )plus(?= (?:sur|pour|que|dans|avec|à)(?!\p{L})| qu')/gu, "$1plusse")
     // « à l'est », « vers l'Est » (le point cardinal) : lu « lè » comme le verbe ; écrit « l'este », lu « lèst ».
     // Pas « il l'est », « ne l'est pas » (verbe) : seulement après une préposition.
     .replace(/(?<!\p{L})(à|À|vers|Vers|de|De|par|pour|depuis|Depuis) l'([Ee])st(?![\p{L}-])/gu, "$1 l'$2ste")
@@ -483,12 +499,13 @@
     .replace(/(?<![\p{L}\d'’-])\p{L}{2,}(?![\p{L}\d'’-])/gu, bruit));   // bruits sans voyelle (voir plus haut) ; liaisons en z en dernier
 
   // Silences : certaines voix du modèle marquent plus d'une seconde de pause à une virgule (une virgule
-  // parlée, c'est ~0,3 s). Tout silence de plus de 0,35 s au milieu de la phrase est ramené à 0,3 s.
+  // parlée, c'est ~0,3 s). Tout silence de plus de 0,41 s au milieu de la phrase est ramené à 0,36 s
+  // (0,3 s entendues à la vitesse de départ, 1,2×).
   window.resserrer = (pcm, sr) => {
     const win = Math.round(sr * 0.01), nb = Math.floor(pcm.length / win), e = new Float32Array(nb);
     let max = 0;
     for (let k = 0; k < nb; k++) { let s = 0; for (let i = k * win; i < (k + 1) * win; i++) s += pcm[i] * pcm[i]; e[k] = Math.sqrt(s / win); if (e[k] > max) max = e[k]; }
-    const seuil = max * 0.03, garde = 30, trop = 35, cuts = [];
+    const seuil = max * 0.03, garde = 36, trop = 41, cuts = [];
     let deb = -1, vu = false;                       // vu : la parole a commencé (on ne touche pas au silence de tête)
     for (let k = 0; k <= nb; k++) {
       const calme = k < nb && e[k] < seuil;
@@ -547,7 +564,11 @@
       // z final devant une voyelle (« turquoise immense », « choses en l'état », « les amis ») : le modèle l'avalait.
       // Rattaché au mot suivant, comme on parle : mots en z ratés 21 % -> 3,5 % (79 répliques, 14 voix, 2 tirages, 29/12),
       // liaisons 1,0 % -> 0,8 %. Seulement le z : les autres consonnes y perdent.
-      .replace(new RegExp("z(\\s)(?=[ˈˌ]?[aeiouyɛɔøœəɑ])", "g"), "$1z")];
+      .replace(new RegExp("z(\\s)(?=[ˈˌ]?[aeiouyɛɔøœəɑ])", "g"), "$1z")
+      // Virgule doublée : une fois sur quatre, le modèle passait dessus presque sans pause, et pressait le milieu de la phrase.
+      // Mesuré le 31/12 (27 répliques, 14 voix) : pause sous 60 ms 26 % -> 10 %, pause du milieu 140 -> 210 ms, débit
+      // plus égal du début à la fin (rapporté aux vrais enregistrements).
+      .replace(/,/g, ", ,")];
   };
 
   // Bords d'une phrase : le modèle met 210 à 320 ms de silence au début et à la fin de chaque phrase (mesuré) ;

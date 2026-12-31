@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-mCLf0h9EZMAEfj4yJVV/eqfjrN48GdL3qFNkM/G3Tbw=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-jhZIOMa8hFcgVGOZmLIPvkzGvHFZNjuDywHGovFycQ0=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -286,7 +286,7 @@ button.lien:hover{color:#fff}
     <!-- Réplique de l'exemple sous les boutons : « Surveiller » ne descend plus quand sa voix démarre. -->
     <p id="demoNow" class="stats"></p>
     <p id="status" class="stats" aria-live="polite">Prêt. Ouvre Dofus, puis clique sur « Surveiller la fenêtre Dofus » et choisis la fenêtre du jeu.</p>
-    <label class="opt vitesse">Vitesse de lecture <input type="range" id="rate" min="0.7" max="1.5" step="0.05" value="1" aria-valuetext="1×"> <output id="rateVal" for="rate" aria-hidden="true">1×</output></label>
+    <label class="opt vitesse">Vitesse de lecture <input type="range" id="rate" min="0.7" max="1.5" step="0.05" value="1.2" aria-valuetext="1,2×"> <output id="rateVal" for="rate" aria-hidden="true">1,2×</output></label>
     <p class="req">Sur ordinateur. Garde cet onglet ouvert et la fenêtre de Dofus visible (non réduite).</p>
   </div>
   <dialog id="dlgRep" class="signal" aria-labelledby="dlgRepTitre">
@@ -2163,8 +2163,10 @@ async function synthWeb(text, voice, item = null) {
   let pcm = (window.resserrer || (x => x))(out.output.data, c.audio.sample_rate);
   // Bords : aux coupures d'une phrase (quickStart), ceux de BORDS ; sinon 20 ms avant la parole et une fin selon la
   // ponctuation (window.pauseFin : ~0,55 s de blanc entre deux phrases), au lieu des 210 à 320 ms de silence du modèle de chaque côté.
-  const debut = item && item.coupeDebut ? BORDS[item.coupeDebut][1] : 20;
-  const fin = item && item.coupeFin ? BORDS[item.coupeFin][0] : (window.pauseFin ? window.pauseFin(text) : null);
+  // Multipliés par la vitesse de lecture : accélérer la voix ne raccourcit pas les blancs entre les phrases.
+  const vit = parseFloat($("rate").value) || 1;
+  const debut = vit * (item && item.coupeDebut ? BORDS[item.coupeDebut][1] : 20);
+  const fin = item && item.coupeFin ? vit * BORDS[item.coupeFin][0] : (window.pauseFin ? vit * window.pauseFin(text) : null);
   pcm = rognerBords(pcm, c.audio.sample_rate, debut, fin);
   return pcmToWav((window.egaliser || (x => x))(pcm), Math.round(c.audio.sample_rate * r));
 }
@@ -2858,7 +2860,7 @@ function vitesse() {
   $("rateVal").textContent = t; $("rate").setAttribute("aria-valuetext", t);
   return v;
 }
-$("rate").value = localStorage.getItem("vitesse") || "1";
+$("rate").value = localStorage.getItem("vitesse") || "1.2";   // 1,2 au départ : 1× semblait trop lent (retours du 31/12)
 vitesse();
 $("rate").addEventListener("input", () => {
   const v = vitesse();
