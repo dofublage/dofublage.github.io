@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-i3TvqpgTmcHD93eKcH5VYyvVmWaLB1PT2iJXSjvJVho=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-jJmtquEP1tHghw5X1bQ2vbtXwU303LZ1iAPR9grJ2PA=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1441,8 +1441,24 @@ function romain(r) {
   const back = [[100, "C"], [90, "XC"], [50, "L"], [40, "XL"], [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"]].reduce((a, [k, s]) => { while (n - a.n >= k) { a.s += s; a.n += k; } return a; }, { s: "", n: 0 }).s;
   return back === r ? n : 0;
 }
-function forSpeech(t) {
+// « Pfff », « Brrr », « Grrr » seuls : aucune voix ne les dit bien (essayé le 31/12 : modèle, bruitages, vrais sons). Ils ne
+// sont pas dits ; la ponctuation d'à côté fait la pause (« C'est… pff, nul » -> « C'est… nul »). Le joueur les lit à l'écran.
+const GROGNE = String.raw`(?<![\p{L}\p{M}'’-])(?:[bgp]-)*(?:pf{2,}t*|br{2,}|gr{2,})(?![\p{L}\p{M}'’-])`;
+function sansGrognements(t) {
   return t
+    // en début de réplique ou de phrase : le mot et sa ponctuation partent, la suite prend la majuscule
+    .replace(new RegExp(String.raw`(^|[.!?…:«"“*\n]\s*)(?:${GROGNE}[\s,;.!?…]*)+(\p{L}?)`, "giu"), (m, a, l) => a + l.toUpperCase())
+    // après une virgule : la virgule suffit (ou le point qui suit) ; ailleurs, sa ponctuation reste, ou une virgule la remplace
+    .replace(new RegExp(String.raw`([,;]\s*)(?:${GROGNE}[\s,;]*)+`, "giu"), (m, v, i, tout) => { const c = tout[i + m.length]; return !c ? "." : /[.!?…]/.test(c) ? "" : v; })
+    .replace(new RegExp(String.raw`\s*${GROGNE}(\s*[,;.!?…])?`, "giu"), (m, p) => p ? p.trim() : ",");
+}
+
+function forSpeech(t) {
+  return sansGrognements(t)
+    // r roulé (« librre », « grroupe », « aprrès », « leurrs ») : deux r à côté d'une consonne, au début ou à la fin d'un mot
+    // n'existent pas en français, un seul suffit. Trois r ou plus sont ramenés à un plus bas. Noms du jeu gardés : Terr, Gorr.
+    .replace(/\p{L}+/gu, w => !/rr/i.test(w) || !/[aeiouyàâäéèêëîïôöùûüÿœæ]/i.test(w) || /^(?:Terr|Gorr)/.test(w) ? w
+      : w.replace(/(?<![aeiouyàâäéèêëîïôöùûüÿœæ])(r)r+|(r)r+(?![aeiouyàâäéèêëîïôöùûüÿœæ])/giu, (m, a, b) => a || b))
     // nombres : « 100 000 » ou « 100.000 » -> 100000 ; 1er/1re ; décimales ; entiers
     .replace(/(\d)[\s  .](?=\d{3}\b)/g, "$1")
     .replace(/#\d+/g, " ")                                    // code du nom du joueur resté dans le texte
@@ -1480,9 +1496,9 @@ function forSpeech(t) {
     // (sauf les chiffres romains : « VIII » deviendrait « VI » ; prononcer() les lit ensuite)
     .replace(/\p{L}+/gu, w => /^C{0,3}(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/.test(w) ? w : /[aeiouyàâäéèêëîïôöùûüÿœæ]/i.test(w)
       ? w.replace(/(\p{L})\1{2,}/gu, "$1") : w.replace(/(\p{L})\1{2,}/gu, "$1$1"))
-    // bruits sans voyelle (sinon épelés lettre par lettre : « Grr » -> « G R R »)
-    .replace(/(?<!\p{L})(?:([Gg])r{2,}|([Bb])r{2,}|([Pp])f{2,}|([Tt])s{2,}|([Zz])z{2,}|([Mm])m+h?)(?!\p{L})/gu, (m, g, b, p, t, z, mm) =>
-      g ? g + "rreuh" : b ? b + "rreuh" : p ? p + "feuh" : t ? t + "sseuh" : z ? z + "zeuh" : mm === "M" ? "Hmm" : "hmm")
+    // bruits sans voyelle (sinon épelés lettre par lettre)
+    .replace(/(?<!\p{L})(?:([Tt])s{2,}|([Zz])z{2,}|([Mm])m+h?)(?!\p{L})/gu, (m, t, z, mm) =>
+      t ? t + "sseuh" : z ? z + "zeuh" : mm === "M" ? "Hmm" : "hmm")
     // mots en capitales (cris) : sinon certaines voix les épellent
     .replace(/(?<!\p{L})\p{Lu}{4,}(?!\p{L})/gu, w => (/^C{0,3}(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/.test(w) ? w : w.toLowerCase()))   // « XVII » reste un chiffre romain
     // ponctuation répétée
@@ -1572,7 +1588,7 @@ function speakDialogue(text, force, speaker = null) {
     // Le hoquet « *hips* » n'est pas une didascalie : c'est un son du personnage, lu « hic » par sa voix (sinon il était
     // retiré avec la narration, ou lu par le narrateur).
     const bulle = text;   // telle que le jeu l'affiche, pour « Copier la réplique »
-    text = text.replace(/\*\s*(hips|hic)\s*\*/giu, "$1");
+    text = sansGrognements(text.replace(/\*\s*(hips|hic)\s*\*/giu, "$1"));
     // Narration ignorée : une didascalie au milieu d'une réplique (« moussaillon *hic* ! », « boisson *hic* pour… ») coupait
     // la phrase en morceaux, dont un « ! » ou un « . » seul (muet, et l'intonation de la phrase était perdue). Elle est
     // retirée avant le découpage. Jamais de morceau fait de ponctuation seule.
