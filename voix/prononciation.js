@@ -596,6 +596,16 @@
       .replace(/dofˈys(?![a-zɛɔøœɑˈ])/g, "dofˈyːs")
       // « tourmenté » entendu « tournanté » : accent sur « tour », 15 -> 22 sur 28.
       .replace(/(?<![a-zɛɔøœɑ])tuʁmɑ̃tˈe/g, "tˈuʁmɑ̃tˈe")
+      // Mots que la voix v3e dit mieux ainsi, reconnus par l'écoute automatique (14 voix, 31/12). Phrases neuves, sur 42 :
+      // jaillir 23 -> 36, Ronald 28 -> 39, fillette 10 -> 19, Otomaï 6 -> 13 (pas de e devant une voyelle). Répliques du jeu,
+      // sur 112 : fillette 95 -> 100, Otomaï 13 -> 21, Ronald 91 -> 92. Pas gardé : Yokai avec un a long (92 -> 91).
+      // Kernuros dit « Kérnouros » (sa décision du 31/12) : « nou » 0 -> 53 et 45 sur 70, s final inchangé (37-46 -> 48-51).
+      // Daimya, comme « daïmyo » avec un a (sa précision du 31/12) : la voix disait « daïnia ». Un m appuyé et « mi-a » en deux
+      // temps : reconnu 15 -> 44 fois sur 70 (14 voix, 5 répliques ; douze écritures essayées).
+      .replace(/daimjˈa/g, "dajmmiˈa")
+      .replace(/kɛʁnyʁˈɔs/g, "keʁnˈuːʁˈɔs")
+      .replace(/ʒajˈiʁ/g, "ʒajjˈiʁ").replace(/ʁonˈald/g, "ʁonˈaːld")
+      .replace(/(?<![a-zɛɔøœɑ])fijˈɛt/g, "fˈijˈɛt").replace(/otomˈaj(?![ -]*[ˈˌ]?[aeiouyɛɔøœəɑ])/g, "otomˈajə")
       // « Tu as cassé ma porte, | et en plus… » : à l'endroit où la phrase est coupée, le t de « -rte » se perdait (« ma por »).
       // Un e léger, qu'on n'entend pas : t perdus 31 -> 1 sur 140 (v3d), 19 -> 0 (essai-gl-e2) ; 10 phrases neuves, 14 voix, 31/12.
       .replace(/ʁt$/, "ʁtə")
