@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-ZsoId/55WES0t+pX7wqQXCkhhRwfvoJh/po3RTCzdEc=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-m+ZEMH5rVdwbRazwCMah1q+yu9yyGpCftrf4X7rDY9c=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -2238,6 +2238,9 @@ async function webPhonemize(text, config, reprise = false) {
   if (!webPhon.out) throw new Error("découpage en sons impossible");
   const j = JSON.parse(webPhon.out), ph = j.phonemes && (window.retoucherSons || (x => x))([].concat(...j.phonemes)), map = config.phoneme_id_map;
   if (!ph || !map) return j.phoneme_ids;
+  // Phrase coupée à la virgule (quickStart) : la virgule se perdait dans les sons et la voix retombait comme à la fin d'une phrase
+  // (« Mon service est bientôt terminé, | j'ai hâte »). Remise, avec la dernière voyelle allongée : baisses 64 -> 46 sur environ 143 (12 phrases, 13 voix).
+  if (/,\s*$/.test(text) && ph[ph.length - 1] !== ",") ph.push(.../[aeiouyɛɔøœɑ\u0303]$/.test(ph.join("")) ? "ː," : ",");
   const id = c => map[c] || [], ids = [...id("^"), ...id("_")];
   for (const c of ph) { const x = map[c]; if (x) ids.push(...x, ...id("_")); }
   ids.push(...id("$"));

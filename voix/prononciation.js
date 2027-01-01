@@ -7,7 +7,12 @@
   // Mots courants que l'outil lit mal, trouvés le 29/12 en comparant les 34 800 mots du jeu à quatre dictionnaires de
   // prononciation (Lexique 3.83, ipa-dict, WikiPron, MFA) ; chaque écriture est contrôlée contre eux. Majuscule et pluriel ajoutés ici.
   const COURANTS = "chienchien:chiinchiin prophétie:prophécie cobaye:cobaille cheville:cheviille machiavélique:makiavélique solennel:solanel solennelle:solanelle solennité:solanité enneigé:en-neigé enneigée:en-neigée ring:rinegue rings:rinegue pizza:pidza knout:knoute ineptie:inepcie idiotie:idiossie calvitie:calvicie facétie:facécie acrobatie:acrobacie satiété:saciété décatie:décacie écosystème:éccossistème testament:testamant ressurgir:reçurgir ressurgi:reçurgi ressurgit:reçurgit ressurgissent:reçurgissent planning:planinegue plannings:planinegue string:strinegue strings:strinegue briefing:brifinegue briefings:brifinegue camping:campinegue campings:campinegue pudding:poudinegue puddings:poudinegue fungus:fongusse doigté:doité succion:sussion recroqueville:recroqueviille dilemme:dilème apaisement:apèzement sied:sié fiente:fiante fienter:fianter faciès:faciesse ubiquité:ubi-cuité pentacle:pintacle millet:miillet laid:lait instiller:instiler cocktail:coctel alias:aliasse vécut:vécu transgressé:trance-gressé sushi:souchi matos:matosse gratos:gratosse geignement:gègne-ment geignard:gègnard gameplay:guèmeplè game:guèïme envient:envie enhardir:an-ardir enhardi:an-ardi edelweiss:édelvaille-ce cognitif:cog-nitif choléra:koléra baroud:baroude asynchrone:assinchrone susucre:sussucre capillaire:capilaire déficiente:déficiante farniente:farniennté asymétrique:assimétrique anorexique:anorecsique indomptée:indontée indompté:indonté domptant:dontant exempté:exanté coach:cotche céleri:sèlri jacuzzi:jakuzi book:bouk asocial:associal mycélium:micéliome pemmican:pémican gentleman:djèntlemane transgression:trance-gression contrecoup:contrecou bunker:beunnqueur designer:dizaïneur geyser:gézère équarrisseur:ékarisseur atlas:atlasse clebs:clepse entrelacs:entrelas convaincs:convain sangsue:sansue hautbois:aubois biceps:bicepse menhir:ménir nounours:nounourse fayots:faillots nimbus:nimbusse tutus:tutu triumvirat:triomvirat incipit:incipite zigzaguant:zigzagant prout:proute occiput:occipute coccyx:coxisse roleplay:rolplè chantilly:chantiillie psyché:pciché supporters:supportères bolos:bolosse zicos:zicosse shaman:chamane cognitive:cog-nitive boy:boïe wabbit:ouabite tanuki:tanouki bworkette:bouorquette troolgrodyte:troulgrodite";
-  for (const paire of COURANTS.split(" ")) {
+  // PNJ qui disent l pour r (Lenald, « tlouvel », « palt ») ou w pour r (Wabbits, « dwagon ») : chaque mot se dit comme le
+  // mot d'origine, avec l ou w à la place du r (sa règle du 01/01/2027) : « tlouvel » (trouver) → « tlouvé », « palt » (part) →
+  // « pal ». Écritures choisies une par une : mêmes sons que le mot d'origine, vérifié avec l'outil de la page.
+  const PARLER_L_W = "molt:mol tlop:tlo tlouvel:tlouvé applochel:apploché aventuliels:aventulié lentlel:lentlé letoulnel:letoulné letlouvel:letlouvé lécupélel:lécupélé papiel:papié maltiales:malciales afflontel:afflonté menel:mené fabliquel:fabliqué explolel:explolé colps:col polt:pol lacontel:laconté tlésol:tlésole palt:pal coûtel:coûté lencontlel:lencontlé plésentel:plésenté guidel:guidé empalel:empalé débusquel:débusqué dispelsel:dispelsé entlaînel:entlaîné tapel:tapé nettoyel:nettoyé entlel:entlé aidel:aidé occupel:occupé facilitel:facilité plofitel:plofité couvelt:couvel délangel:délangé adlessel:adlessé pallel:pallé aventuliel:aventulié aventulel:aventulé dépouillel:dépouillé confilmel:confilmé pensel:pensé discutel:discuté folt:fol tlésols:tlésole plotégel:plotégé léunil:léunile assulel:assulé plépalel:plépalé quittel:quitté comptel:compté veillel:veillé souffelt:souffel semel:semé tuel:tué essayel:essayé empluntel:emplunté goûtel:goûté incalnel:incalné plemiels:plemié maltial:malcial inventel:inventé legaldel:legaldé décelel:décelé chalgel:chalgé dissuadel:dissuadé aujould:aujoul allivel:allivé dessinel:dessiné dépalt:dépal plisonniels:plisonnié tentel:tenté allêtel:allêté affilmel:affilmé ignolel:ignolé passel:passé lestel:lesté alimentel:alimenté gênel:gêné ajoutel:ajouté lésistel:lésisté plupalt:plupal confolt:confol ploculel:ploculé allel:allé title:titleu combattle:combatleu descendle:dessandleu contle:kontleu entle:antleu montle:mon-tleu aelafal:aélafal autlefois:ôtleufoi lessoulces:leussoulce " +
+    "dwagon:douagon dwagodinde:douagodinde swambad:swambade albewt:albèwe gwosse:gwôsse pwemiew:pweumié heuwe:œuwe diwe:diou liwe:liou weviens:oueuvien wevenons:oueuvenon wemettwe:oueumettwe wemède:oueumède wassuwe:ouassuwe pawdon:pawedon pawfait:pawefait concewnant:concèwenant pewle:pèwle dewniew:dèwenié pewsonnellement:pèwsonèlement wessembles:oueussemble wemewcie:oueumèwcie aujouwd:aujouw augmentew:augmenté mowt:mowe fowt:fowe cowps:cowe powt:powe sowt:sowe";
+  for (const paire of (COURANTS + " " + PARLER_L_W).split(" ")) {
     const [m, v] = paire.split(":"), maj = w => w[0].toUpperCase() + w.slice(1);
     for (const [a, b] of /[sx]$/.test(m) ? [[m, v]] : [[m, v], [m + "s", v + "s"]]) { MOTS[a] = b; MOTS[maj(a)] = maj(b); }
   }
@@ -408,6 +413,8 @@
     // « Aerafal pressent que… » (pressentir) était lu « presse » comme « ils pressent » ; devant « que » c'est pressentir
     // (« les fauves qui se pressent à l'entrée » ne bouge pas). « les pilleurs affluent dans… » (verbe) était lu comme le
     // nom « un affluent » ; après un mot au pluriel, c'est le verbe : « afflue ».
+    // « des taupes en lut » (rut, chez le PNJ qui dit l pour r) : le t s'entend, comme dans « rut » ; « il lut la lettre » ne bouge pas.
+    .replace(/(?<!\p{L})((?:[Ee]n|[Ll]e|[Dd]u|[Dd]e|[Pp]our la|[Dd]ans la|[Dd]e la) lut)(?!\p{L})/gu, "$1te")
     .replace(/(?<!\p{L})([Pp]ress)ent(?= qu)/gu, "$1an").replace(/(?<=\p{L}[sx] )affluent(?!\p{L})/gu, "afflue")
     .replace(re, (m, a, w) => a + MOTS[w])
     // Mots à casse mêlée pour l'effet (voix des dieux : « SEUle COMPte LA disCORde », « LA plus TERriBLE des BAtaILLES »,
@@ -631,6 +638,20 @@
       // « Tu as cassé ma porte, | et en plus… » : à l'endroit où la phrase est coupée, le t de « -rte » se perdait (« ma por »).
       // Un e léger, qu'on n'entend pas : t perdus 31 -> 1 sur 140 (v3d), 19 -> 0 (essai-gl-e2) ; 10 phrases neuves, 14 voix, 31/12.
       .replace(/ʁt$/, "ʁtə")
+      // Retours de jeu du 01/01/2027, écoutés par l'outil avec les 13 voix.
+      // « bon endroit » entendu « bon nendroit » : « bonne endroit » (10 voix sur 11). Pareil pour « plein air », « certain âge » (13 sur 13)
+      // et « prochain arrêt » (8 sur 13). Pas « bien aimé », « rien à » : ceux-là gardent leur « in ».
+      .replace(/(?<![a-zɛɔøœɑ])b([ˈˌ]?)ɔ̃n (?=[ˈˌ]?[aeiouyɛɔøœəɑ])/g, "b$1ɔnn ")
+      .replace(/(?<!j[ˈˌ]?)ɛ̃n (?=[ˈˌ]?[aeiouyɛɔøœəɑ])/g, "ɛn ")
+      // « amouw » (Wabbits) : « amouwe », finale légère, en fin de phrase seulement (1 -> 12 voix sur 13).
+      .replace(/uw(?= ?[.,!?…;:]|$)/g, "u wə")
+      // « Amakdémie » (Pandalida) : « amaquedémie » essayé, refusé à son oreille le 01/01/2027, dit comme avant.
+      // « chantiers », « sentiers », « quartiers » en fin de phrase : « chanti ». « yé » allongé : 66 -> 77 sur 78 (6 phrases).
+      .replace(/tjˈe(?= ?[.!?…])/g, "tjjˈee")
+      // « les adultes étaient », « insultes ont » : le t se perdait devant une voyelle. « e » léger : 72 -> 78 sur 78.
+      .replace(/lt(?= [ˈˌ]?[aeiouyɛɔøœəɑ])/g, "ltə")
+      // Parler de Lenald (« êtle », « mettle », « lendle ») : dits « êtleu », accent remis sur le mot, « e » léger.
+      .replace(/([aeiouyɛɔøœɑ]\u0303?)([td])lˈø(?![a-zɛɔøœɑ])/g, "ˈ$1$2lə")
       // « jungle » : dit « jeingle », avec le son de « hein » (à son oreille, 31/12).
       .replace(/ʒ([ˈˌ]?)œ̃(?=ɡl)/g, "ʒ$1ɛ̃")
       // « Euh », « Heu », « Meuh » : [ø] fermé, comme « deux » ; « Wouah » : un seul w.
