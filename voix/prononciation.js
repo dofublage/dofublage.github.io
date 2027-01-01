@@ -566,6 +566,26 @@
   // - « te » après un mot fini par d ou t (« le Méryde te demande », « le monde te regarde ») : les deux sons se fondaient,
   //   « te » disparaissait. Un e léger entre les deux : 32 % de « te » perdus -> 6 %, puis 43 % -> 18 % sur 6 phrases neuves.
   const LIAISON_T = /(?<!^(?:a|kɔ̃)f)(ʁɔ̃|jɛ̃|[mvdʒ]ɑ̃|əzɑ̃|ənɑ̃)t$|^([smtdlnvfp]?ɔ̃|səɡɔ̃|[tkʁps]?ɑ̃|ɡʁɑ̃|.*pʁɑ̃|.*[tp]ɑ̃tɑ̃|s?ətɑ̃|setɑ̃|[tsmld]?atɑ̃|ɑ̃tɑ̃|depɑ̃|vɛ̃|sɛ̃|kɔ̃sɑ̃)t$/;
+  // Sons mieux détachés pour des mots entiers que la voix v3e ratait (balayage du 01/01/2027) ; mesures : docs/etude-mots-rates-2027-01-01.md.
+  // Ses lectures du 01/01/2027 : Twop « touo » (p muet), Orukam « Oroukame », Nasumara « Nazoumara » (le « ou » se disait « u »).
+  const MOTS_DETACHES = {
+    "sʁˈambˈad": "sʁˈam bˈad", "alistˈɛʁ": "alisttˈɛʁ", "aɛʁdalˈa": "ˈaˈɛʁdˈalˈa", "paw": "pau",
+    "kʁoˈa": "kʁo ˈa", "vəʒɛsˈys": "vˈəʒˈɛsˈys", "nazumaʁˈa": "nˈazwˈu maʁˈa", "sidoˈa": "sido ˈa",
+    "mwˈɛt": "muˈɛt", "eniʁipsˈa": "ˈenˈiʁˈipsˈa", "fuʁˈe": "fu ʁˈe", "pyˈɑ̃": "py ˈɑ̃",
+    "ekaflipˈys": "ˈekˈaflˈipˈys", "koʁˈaj": "ko ʁˈaj", "pɔlnɛktˈaʁ": "pˈɔlnˈɛktˈaʁ", "aɡwabʁiˈal": "ˈaɡwˈabʁˈiˈal",
+    "tanykwˈi": "tˈanˈykwˈi", "jɛʃtˈi": "jɛʃ tˈi", "twˈɔp": "tˈu ˈɔo", "nozeabˈɔ̃d": "nˈozˈeˈabˈɔ̃d",
+    "ʃɛstˈɛʁ": "ʃɛsttˈɛʁ", "malʃˈɑ̃s": "mˈalʃˈɑ̃s", "seˈid": "se ˈid", "fœjtˈe": "fˈœjtˈe",
+    "ɛtw": "ɛtu", "ɑ̃nyˈi": "ˈɑ̃nˈyˈi", "makjavelˈik": "mˈakjˈavˈelˈik", "oʁukˈam": "ˈo ʁˈu kˈam",
+    "twuvˈe": "tuuvˈe", "mjozolˈe": "miozolˈe", "puʁitˈyʁ": "pˈuʁˈitˈyʁ", "mœʁtʁiˈɛʁ": "mˈœʁtʁˈiˈɛʁ",
+    "bɔnpˈɑ̃s": "bˈɔnpˈɑ̃s", "ʃaʁˈɔɲ": "ʃˈaʁˈɔɲ", "tanukˈɑ̃ɡ": "tanukˈɑ̃ɡə", "pɑ̃dikˈaz": "pɑ̃dikˈazə",
+    "fʁɔstˈiz": "fʁɔstˈizə", "favaʁˈɛz": "favaʁˈɛzə",
+    "bˈɔʁɲ": "bˈɔʁɲə", "tˈɛɲ": "tˈɛɲə", "klˈiɲ": "klˈiɲə", "ftˈaɲ": "ftˈaɲə", "bˈɛɲ": "bˈɛɲə",
+    "pˈɛɲ": "pˈɛɲə", "depˈɛɲ": "depˈɛɲə", "ʁˈɛɲ": "ʁˈɛɲə", "fˈɛɲ": "fˈɛɲə", "ɡʁˈɔɲ": "ɡʁˈɔɲə",
+    "ʁˈɔɲ": "ʁˈɔɲə", "ivʁˈɔɲ": "ivʁˈɔɲə", "koklikˈɔɲ": "koklikˈɔɲə", "kˈɔɲ": "kˈɔɲə"
+  };
+  const DETACHES = new RegExp("(?<![a-zɛɔøœɑəɡʁʃʒɲŋɥˈˌː\u0303])([dlkʒsmtnz]?)(" + Object.keys(MOTS_DETACHES).join("|") + ")(?![a-zɛɔøœɑəɡʁʃʒɲŋɥˈˌː\u0303])(?=([ -]*[ˈˌ]?[aeiouyɛɔøœəɑ])?)", "g");
+  // Élision ou liaison (« d'Allister ») : devant une voyelle seulement. « e » léger final : pas devant une voyelle (« horde immense »).
+  const detacher = (m, lie, mot, voyelle) => (lie && !/^[ˈˌ]?[aeiouyɛɔøœəɑ]/.test(mot)) || (voyelle && MOTS_DETACHES[mot].endsWith("ə")) ? m : lie + MOTS_DETACHES[mot];
   const PETIT_MOT = /^[ˈˌ]?(a|o|ɛ|e|ɑ̃|œ̃n?|yn)$/;
   window.retoucherSons = ph => {
     const V = "[aeiouyɛɔøœəɑɐ]";
@@ -617,6 +637,22 @@
       .replace(/maimˈan/g, "majjmˈan")
       .replace(/dʁakoniʁˈɔs(?=[ ,;:]*(?:[.!?…]|$))/g, "dʁakoniʁˈɔsˈs").replace(/dʁakoniʁˈɔs(?![a-zɛɔøœɑˈ])/g, "dʁakoniʁˈɔss")
       .replace(/nɛ̃bˈɔs(?![a-zɛɔøœɑˈ])/g, "nɛ̃bˈoːs")
+      // Noms mal dits (sa demande du 01/01/2027) : lectures inchangées, sons mieux détachés (« d'Albuera », « d'Inkola » aussi). Vraies répliques du jeu, 13 voix, sons
+      // reconnus sur 65 : Martegel 5 -> 61, Gisgoul 24 -> 47, Nordes 24 -> 60, Thorbjarn 39 -> 54, Albuera 17 -> 38, Nafd 28 -> 62,
+      // Inkola 4 -> 47, Kountar 0 -> 50, Gnugnir 2 -> 49, Dzeuss 4 -> 50, Clothurde 50 -> 60, Ulgrude 34 -> 51, Krûnsh 24 -> 31 ;
+      // Kratz 22 -> 26 sur 39, Ouronigride 19 -> 25 sur 26. Sans gain net, pas gardés : Hormonde, R'lyugluglu, Shushess, Ch'Tyx, Sarakech.
+      .replace(/(?<![a-zɛɔøœɑˈː\u0303])maʁtəʒˈɛl(?![a-zɛɔøœɑəˈː])/g, "maʁt ʒˈɛl").replace(/(?<![a-zɛɔøœɑˈː\u0303])ɡizɡˈul(?![a-zɛɔøœɑəˈː])/g, "ɡˈiz ɡˈul")
+      .replace(/(?<![a-zɛɔøœɑˈː\u0303])kʁˈunʃ(?![a-zɛɔøœɑəˈː])/g, "kʁˈun ʃ").replace(/(?<![a-zɛɔøœɑˈː\u0303])nˈɔʁd(?![a-zɛɔøœɑəˈː])/g, "nˈɔʁdə")
+      .replace(/(?<![a-zɛɔøœɑˈː\u0303])tɔʁbjˈaʁn(?![a-zɛɔøœɑəˈː])/g, "tɔʁbjˈaːʁnə").replace(/albyeʁˈ(a|ɑ̃)(?![a-zɛɔøœɑəˈː])/g, "alby ˈeʁˈ$1")
+      .replace(/(?<![a-zɛɔøœɑˈː\u0303])kʁˈats(?![a-zɛɔøœɑəˈː])/g, "kʁˈatssə").replace(/(?<![a-zɛɔøœɑˈː\u0303])nˈafd(?![a-zɛɔøœɑəˈː])/g, "nˈaf də")
+      .replace(/inkolˈa(?![a-zɛɔøœɑəˈː])/g, "ˈinəkolˈa").replace(/(?<![a-zɛɔøœɑˈː\u0303])kuntˈaʁ(?![a-zɛɔøœɑəˈː])/g, "kunˈətˈaʁ")
+      .replace(/(?<![a-zɛɔøœɑˈː\u0303])njyɲˈiʁ(?![a-zɛɔøœɑəˈː])/g, "nijˈyɲˈiʁ").replace(/(?<![a-zɛɔøœɑˈː\u0303])dzˈœs(?![a-zɛɔøœɑəˈː])/g, "dˈəzˈøs")
+      .replace(/uʁoniɡʁˈid(?![a-zɛɔøœɑəˈː])/g, "ˈuʁoniɡʁˈid").replace(/(?<![a-zɛɔøœɑˈː\u0303])klɔtˈyʁd(?![a-zɛɔøœɑəˈː])/g, "klɔtˈyʁdˈd")
+      .replace(/ylɡʁˈyd(?![a-zɛɔøœɑəˈː])/g, "ˈylɡʁˈyːd")
+      // « Horde », « corde », « fougue », « joug » : la consonne finale s'assourdissait (« hort », « fouque »). Un e léger, sauf devant une voyelle :
+      // discorde 9 -> 26 sur 26, joug 4 -> 23. Pas toute la famille « -gne » : « signe », « digne », « insigne », « ligne » y perdent.
+      .replace(/(ˈɔʁd|ˈuɡ)(?![a-zɛɔøœɑəɡʁʃʒɲŋɥˈˌː\u0303])(?![ -]*[ˈˌ]?[aeiouyɛɔøœəɑ])/g, "$1ə")
+      .replace(DETACHES, detacher)
       // « Fête » entendu « ferve » devant « à » (13 voix, 6 phrases : 67 -> 78 sur 78) ; « tempête » 7 -> 13 sur 13.
       // Pas étendu à tête, bête, quête, conquête, -ette : déjà bien dits.
       .replace(/(f|tɑ̃p)ˈɛt(?![a-zɛɔøœɑˈː])/g, "$1ˈɛːt")
