@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-Kd+3yji0rskNzrC0KBEtKfJG48fTJoi6+vCK4wlK8r8=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-ZsoId/55WES0t+pX7wqQXCkhhRwfvoJh/po3RTCzdEc=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -968,22 +968,26 @@ function parchment(r, g, b) {
 // pix : pixels RGBA de l'image entière (W × H) ; z : zone de la bulle (findDialogue).
 // Renvoie le rectangle du nom en pixels, ou null s'il n'y a pas de bandeau.
 function locateNameBanner(pix, W, H, z) {
-  // bord haut réel du panneau, mesuré sur une colonne à gauche du bandeau
+  // bord haut réel du panneau, mesuré à gauche du bandeau depuis plusieurs points, le plus haut résultat gagne : un seul
+  // pouvait tomber dans la première ligne de texte (« Bonjoul » chez Lenald), et le bandeau n'était pas vu
   const px = Math.round(z.x + z.w * 0.08);
-  // On part de l'intérieur du panneau (40 px sous le haut de la zone) et on remonte tant que la
+  // On part de l'intérieur du panneau (22 à 40 px sous le haut de la zone) et on remonte tant que la
   // teinte reste celle du fond de bulle : un décor sombre au-dessus (eau de la Source, grottes)
   // est séparé par le liseré clair et n'est plus pris pour le bord du panneau.
-  const at = y => { const i = (y * W + px) * 4; return [pix[i], pix[i + 1], pix[i + 2]]; };
-  const y0 = Math.min(H - 1, z.y + 40);
+  const at = (y, x) => { const i = (y * W + x) * 4; return [pix[i], pix[i + 1], pix[i + 2]]; };
   let top = -1;
-  if (dark(...at(y0))) {
-    top = y0;
+  for (const dy of [40, 31, 22]) for (let x = px - 12; x <= px + 12; x += 6) {
+    const y0 = Math.min(H - 1, z.y + dy);
+    if (x < 0 || x >= W || !dark(...at(y0, x))) continue;
+    let haut = y0;
     for (let y = y0 - 1; y >= Math.max(0, z.y - 14); y--) {
-      const a = at(y), b = at(y + 1);
+      const a = at(y, x), b = at(y + 1, x);
       if (!dark(...a) || Math.abs(a[0] - b[0]) > 10 || Math.abs(a[1] - b[1]) > 10 || Math.abs(a[2] - b[2]) > 10) break;
-      top = y;
+      haut = y;
     }
-  } else {
+    if (top < 0 || haut < top) top = haut;
+  }
+  if (top < 0) {
     for (let y = Math.max(0, z.y); y < Math.min(H, z.y + 40); y++) {
       const i = (y * W + px) * 4; if (dark(pix[i], pix[i + 1], pix[i + 2])) { top = y; break; }
     }
