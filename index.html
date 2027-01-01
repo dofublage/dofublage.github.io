@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-dK+of41ggYV8D60rb/JxNX2dwHYhxKjIS3u0OTy9ixs=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-EwUkf6khCHPH/lVVTFFJCKfez5IPsfY9XprUOmBIAt8=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -824,6 +824,66 @@ function replyRows(p, gw, x1, y1, x2, y2) {
   return n / ((x2 - x1 + 1) * (y2 - y1 + 1));
 }
 
+// Suites horizontales de parchemin d'une ligne de l'image réduite (trou d'une case toléré).
+function suitesParchemin(p, gw, y, x1, x2, min) {
+  const out = []; let a = -1, fin = -1;
+  for (let x = x1; x <= x2 + 2; x++) {
+    const i = (y * gw + x) * 4;
+    if (x <= x2 && parchment(p[i], p[i + 1], p[i + 2])) { if (a < 0) a = x; fin = x; }
+    else if (a >= 0 && x - fin > 1) { if (fin - a + 1 >= min) out.push([a, fin]); a = -1; }
+  }
+  return out;
+}
+// Un bandeau de nom est-il posé sur le haut de ce panneau ?
+function bandeauSur(p, gw, gh, b) {
+  const min = Math.max(8, (b.x2 - b.x1) * 0.12);
+  for (let y = Math.max(0, b.y1 - 2); y <= Math.min(gh - 1, b.y1 + 6); y++)
+    if (suitesParchemin(p, gw, y, b.x1, b.x2, min).length) return true;
+  return false;
+}
+// Décor aussi sombre que la bulle : dans l'image au quart, le liseré clair s'efface et la bulle se fond dans le décor.
+// On part donc des bandeaux, et on remplit le panneau juste dessous dans l'image à la moitié, où le liseré tient.
+let demiCanvas = null;
+function bulleSousBandeau(frame, W, H, p, gw, gh) {
+  const departs = [];
+  for (let y = 0; y < gh - 2; y++) for (const [a, b] of suitesParchemin(p, gw, y, 0, gw - 1, 15)) {
+    const x = (a + b) >> 1, memes = departs.find(d => y - d.y <= 3 && Math.abs(d.x - x) <= 8);
+    if (memes) { memes.y = y; memes.n++; } else departs.push({ x, y, n: 1 });
+  }
+  const bons = departs.filter(d => d.n >= 3).slice(0, 8);
+  if (!bons.length) return null;
+  const w = W >> 1, h = H >> 1;
+  if (!demiCanvas) demiCanvas = document.createElement("canvas");
+  if (demiCanvas.width !== w || demiCanvas.height !== h) { demiCanvas.width = w; demiCanvas.height = h; }
+  const g = demiCanvas.getContext("2d", { willReadFrequently: true });
+  g.drawImage(frame, 0, 0, w, h);
+  const q = g.getImageData(0, 0, w, h).data, vu = new Uint8Array(w * h);
+  for (const d of bons) {
+    const X = d.x * 2, Y = d.y * 2 + 8, s = Y * w + X;
+    if (Y >= h || vu[s] || !dark(q[s * 4], q[s * 4 + 1], q[s * 4 + 2])) continue;
+    const pile = [s], cw = new Uint16Array(w), rh = new Uint16Array(h); vu[s] = 1;
+    while (pile.length) {
+      const k = pile.pop(), x = k % w; cw[x]++; rh[(k / w) | 0]++;
+      for (const m of [x + 1 < w ? k + 1 : -1, x ? k - 1 : -1, k + w, k - w]) {
+        if (m < 0 || m >= vu.length || vu[m]) continue;
+        const i = m * 4, j = s * 4;
+        if (Math.abs(q[i] - q[j]) <= 18 && Math.abs(q[i + 1] - q[j + 1]) <= 18 && Math.abs(q[i + 2] - q[j + 2]) <= 18 && dark(q[i], q[i + 1], q[i + 2])) { vu[m] = 1; pile.push(m); }
+      }
+    }
+    const mc = cw.reduce((a, b) => Math.max(a, b), 0), mr = rh.reduce((a, b) => Math.max(a, b), 0);
+    const x1 = cw.findIndex(v => v >= mc * 0.5), x2 = cw.findLastIndex(v => v >= mc * 0.5);
+    const y1 = rh.findIndex(v => v >= mr * 0.5), y2 = rh.findLastIndex(v => v >= mr * 0.5);
+    const bw = x2 - x1 + 1, bh = y2 - y1 + 1; let n = 0;
+    for (let y = y1; y <= y2; y++) n += Math.min(bw, rh[y]);
+    // Le panneau est un rectangle presque plein, et son bandeau est posé en haut, vers le milieu.
+    if (n / (bw * bh) < 0.6 || bw < w * 0.13 || bh < h * 0.025 || bw > w * 0.7) continue;
+    if (Math.abs(X - (x1 + x2) / 2) > bw * 0.25 || Math.abs(Y - y1) > Math.max(30, bw * 0.12)) continue;
+    const pad = 4, x = Math.max(0, x1 * 2 - pad), y = Math.max(0, y1 * 2 - pad);
+    return { x, y, w: Math.min(W, x2 * 2 + 2 + pad) - x, h: Math.min(H, y2 * 2 + 2 + pad) - y };
+  }
+  return null;
+}
+
 // frame : la vidéo de la fenêtre (lue directement en petit, sans copier l'image entière) ou une image.
 let detCanvas = null;
 function findDialogue(frame) {
@@ -881,9 +941,13 @@ function findDialogue(frame) {
   // La liste de vos réponses est aussi un panneau sombre, mais couvert de rangées plus claires
   // (plus de 50 % de ses pixels, contre 10 % au plus pour la bulle du PNJ) : on l'écarte.
   const bubbles = parts.filter(b => b.rows < 0.3);
+  // Le texte du personnage est le panneau le plus haut, de préférence sous un bandeau de nom. Sans bandeau, on
+  // cherche d'abord une bulle fondue dans un décor sombre (Brâkmar) : elle part du bandeau, lui bien visible.
+  const haut = l => l.reduce((a, b) => (b.y1 < a.y1 ? b : a));
+  const nommees = bubbles.filter(b => bandeauSur(p, gw, gh, b));
+  if (!nommees.length) { const z = bulleSousBandeau(frame, W, H, p, gw, gh); if (z) return z; }
   if (!bubbles.length) return null;
-  // Le texte du personnage est le panneau le plus haut.
-  const top = bubbles.reduce((a, b) => (b.y1 < a.y1 ? b : a));
+  const top = haut(nommees.length ? nommees : bubbles);
   const x1 = top.x1, y1 = top.y1, x2 = top.x2, y2 = top.y2;
   const pad = 8;
   return {
@@ -914,7 +978,7 @@ function locateNameBanner(pix, W, H, z) {
   let top = -1;
   if (dark(...at(y0))) {
     top = y0;
-    for (let y = y0 - 1; y >= Math.max(0, z.y - 4); y--) {
+    for (let y = y0 - 1; y >= Math.max(0, z.y - 14); y--) {
       const a = at(y), b = at(y + 1);
       if (!dark(...a) || Math.abs(a[0] - b[0]) > 10 || Math.abs(a[1] - b[1]) > 10 || Math.abs(a[2] - b[2]) > 10) break;
       top = y;
@@ -925,14 +989,16 @@ function locateNameBanner(pix, W, H, z) {
     }
   }
   if (top < 0) return null;
+  // Colonnes cherchées jusque sous les lettres, où le parchemin est plein : sur les seules lignes du texte, une lettre
+  // large coupait le bandeau et le début du nom manquait (« taine Relcora », « o Gho » pour « Runago Gho »).
   const rows = [];
-  for (let y = top + 3; y <= top + 10 && y < H; y++) rows.push(y);
+  for (let y = top + 3; y <= top + 36 && y < H; y++) rows.push(y);
   const x0 = Math.max(0, z.x), x1 = Math.min(W - 1, z.x + z.w);
   const hit = [];
   for (let x = x0; x <= x1; x++) {
     let n = 0;
     for (const y of rows) { const i = (y * W + x) * 4; if (parchment(pix[i], pix[i + 1], pix[i + 2])) n++; }
-    hit.push(n >= rows.length / 2);
+    hit.push(n >= 6);
   }
   // plus longue suite de colonnes « parchemin » (trous de 4 px tolérés : lettres, ombres)
   let best = null, start = -1, gap = 0;
@@ -947,14 +1013,15 @@ function locateNameBanner(pix, W, H, z) {
     }
   }
   if (!best || best[1] - best[0] < 50) return null;
-  const bx0 = x0 + best[0], bx1 = x0 + best[1], cx = (bx0 + bx1) >> 1;
-  // bas du bandeau : on descend depuis le bord du panneau tant que la ligne est du parchemin
-  // (mesuré sur 5 colonnes autour du milieu, trous de 2 lignes tolérés)
+  const bx0 = x0 + best[0], bx1 = x0 + best[1];
+  // bas du bandeau : dernière ligne de parchemin sous le bord du panneau (sur toute la largeur ; trou de 24 lignes
+  // toléré, la hauteur des lettres : un nom long passait pour la fin du bandeau, « Capitaine Relcora » lu « UE ï » ;
+  // 30 px suffisent : sous un nom long, les deux rouleaux du bas ne font pas 28 % de la largeur)
   let bottom = top, miss = 0;
-  for (let y = top + 1; y < Math.min(H, top + 80) && miss <= 2; y++) {
+  for (let y = top + 1; y < Math.min(H, top + 80) && miss <= 24; y++) {
     let n = 0;
-    for (let d = -10; d <= 10; d += 5) { const i = (y * W + cx + d) * 4; if (parchment(pix[i], pix[i + 1], pix[i + 2])) n++; }
-    if (n >= 3) { bottom = y; miss = 0; } else miss++;
+    for (let x = bx0; x <= bx1; x += 2) { const i = (y * W + x) * 4; if (parchment(pix[i], pix[i + 1], pix[i + 2])) n++; }
+    if (n * 2 >= Math.min((bx1 - bx0) * 0.28, 30)) { bottom = y; miss = 0; } else miss++;
   }
   const s = Math.max(0.5, (bottom - top) / 30);  // échelle (30 px à 1080p)
   const bw = bx1 - bx0;
@@ -1128,7 +1195,7 @@ function cleanText(raw) {
     .join("\n")
     .replace(/\n{3,}/g, "\n\n")
     // « des » en fin de ligne lu « de: » ou « de; » (le s coupé ressemble à deux points) : faux arrêt dans la phrase
-    .replace(/\bde[:;](?=\s*\n?\s*\p{Ll})/gu, "des")
+    .replace(/\bde[:;](?=\s*\n?\s*\p{Ll})/gu, "des").replace(/\bde[:;.,](?=[ \t]*\n\s*\p{Lu})/gu, "de")
     // traits parasites lus au bord de la bulle (« | tes exploits »)
     .replace(/(^|\n)\s*[|‘'"();J]\s+(?=\p{L})/gu, "$1")
     .trim();
@@ -1165,9 +1232,12 @@ async function tick() {
   try {
     const w = await getWorker();
     // On ignore le bandeau du haut (boutons ⋮ et ×) et la marge droite : seul le texte est lu.
+    // Sans la marge de la zone à gauche et en bas : le liseré clair, la pointe de la bulle et le décor
+    // qu'elle contient faisaient parfois sauter la dernière ligne, ou en abîmaient le premier mot.
+    const g = Math.max(8, z.w * 0.03);
     const rect = {
-      x: z.x / frame.width, y: (z.y + z.h * 0.25) / frame.height,
-      w: (z.w * 0.94) / frame.width, h: (z.h * 0.75) / frame.height
+      x: (z.x + g) / frame.width, y: (z.y + z.h * 0.25) / frame.height,
+      w: (z.w * 0.94 - g) / frame.width, h: (z.h * 0.75 - 8) / frame.height
     };
     // Texte et nom du PNJ sont lus en même temps (deux moteurs OCR séparés).
     const namePromise = $("perNpc").checked ? readNpcName(frame, z, fpix).catch(() => "") : Promise.resolve("");
@@ -1185,8 +1255,12 @@ async function tick() {
       const info = await lookupNpc(raw, text);
       if (info?.message) text = info.message.texte;
       if ($("perNpc").checked) {
-        const name = info?.pnj?.nom || raw;
+        // Nom illisible (vide, ou des bribes comme « UE ï » inconnues du jeu) : les bulles s'enchaînent, c'est
+        // le même personnage, il garde sa voix.
+        const lisible = info?.pnj || !pnjIndex || /\p{L}{3,}/u.test(raw);
+        const name = info?.pnj?.nom || (lisible && raw) || dernierPnj;
         speaker = name ? meetNpc(name) : null;
+        dernierPnj = speaker || "";
         if (speaker && info?.pnj) applyGameProfile(speaker, info.pnj);
         $("npcInfo").textContent = (speaker ? `Personnage : ${speaker}` : "Personnage non reconnu : voix tirée au hasard.") +
           (info?.message ? " · texte exact du jeu." : "");
@@ -1249,7 +1323,8 @@ let speaking = false;
 const READ_KEY = "dialoguesLus";
 let readHistory = [];
 localStorage.removeItem(READ_KEY);   // ancienne mémoire permanente, plus utilisée
-function forgetRead() { readHistory = []; lastText = ""; }
+let dernierPnj = "";   // personnage de la bulle précédente, tant que les bulles s'enchaînent
+function forgetRead() { readHistory = []; lastText = ""; dernierPnj = ""; }
 
 function normalize(t) {
   return t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -1322,10 +1397,18 @@ function toSentences(text) {
   // L'OCR met parfois une ligne vide au milieu d'une phrase (« …réalité : rêve » / « le monde tel… »).
   // Un paragraphe qui commence par une minuscule, après un paragraphe sans ponctuation finale,
   // est la suite de la même phrase : on le recolle, sinon il passerait pour une didascalie.
-  const paras = [];
+  // Devant une majuscule aussi (« …rejoins les rangs de » / « Brâkmar, tu seras… » : un blanc en pleine phrase), si la ligne
+  // d'avant appelle une suite (« de », « le »…) ou si elle était pleine (le mot suivant n'y tenait pas). Pas les vers (lignes courtes).
+  const paras = [], large = Math.max(...text.split("\n").map(l => l.trim().length));
+  const attend = new RegExp(`(?:(?:^|[\\s'’-])(?:de|d'|l'|qu'|${COLLE}))$`, "iu");
+  const continue_ = (prev, p) => {
+    if (/^\p{Ll}/u.test(p) || attend.test(prev)) return true;
+    const ligne = prev.slice(prev.lastIndexOf("\n") + 1);
+    return /^\p{Lu}/u.test(p) && !narrationCues(prev).lower && large > 55 && ligne.length + 1 + p.split(/\s/)[0].length > large * 0.92;
+  };
   for (const p of text.split(/\n\s*\n/).map(s => s.trim()).filter(Boolean)) {
     const prev = paras[paras.length - 1];
-    if (prev && !/[.!?…»"”*]$/.test(prev) && /^\p{Ll}/u.test(p)) paras[paras.length - 1] = prev + "\n" + p;
+    if (prev && !/[.!?…»"”*]$/.test(prev) && continue_(prev, p)) paras[paras.length - 1] = prev + "\n" + p;
     else paras.push(p);
   }
   const multi = paras.length > 1;
@@ -2624,7 +2707,9 @@ function pocketAudio(item) {
   if (!item.audio) {
     const nv = $("pocketNarr").value, voice = item.voice || (item.narr ? (nv === "browser" && $("engine").value === "web" ? "groupe-fr-32" : nv)
       : (npcVoice(item.speaker, "local") || $("pocketVoice").value || "estelle"));
+    const t0 = performance.now();
     item.audio = synthAny(item.text, voice, item);
+    item.audio.then(() => { calculs.push((performance.now() - t0) / (item.text.length + 20)); if (calculs.length > 5) calculs.shift(); }, () => {});
     item.audio.catch(() => {});  // l'erreur est traitée au moment de la lecture
   }
   return item.audio;
@@ -2638,9 +2723,23 @@ function synthAny(text, voice, item = null) {
   }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.blob(); });
 }
 
+// Phrase coupée à une virgule : si la suite n'était pas calculée à la fin du premier morceau, le retard s'ajoutait à la
+// pause (mesuré le 01/01/2027 : jusqu'à 0,27 s au calme, 0,4 à 0,76 s avec un processeur occupé comme par le jeu). Le
+// premier morceau part donc un peu plus tard, juste assez pour que la suite soit prête à temps (1,2 s au plus).
+const calculs = [];   // derniers temps de calcul, en ms par caractère (+ 20 : part fixe)
+async function attendreSuite(item, blob) {
+  const suite = item.coupeFin && queue[0];
+  if (!suite || suite.dlg !== item.dlg || !pocketFor(suite) || !calculs.length) return;
+  const duree = (blob.size - 44) / 2 / 22050 * 1000 / (parseFloat($("rate").value) || 1);
+  const calcul = [...calculs].sort((a, b) => a - b)[calculs.length >> 1] * (suite.text.length + 20) * 1.2;
+  const attente = Math.min(1200, calcul - duree);
+  if (attente > 0) await Promise.race([pocketAudio(suite).catch(() => {}), new Promise(ok => setTimeout(ok, attente))]);
+}
+
 function playPocket(item) {
   pendingItem = item;
-  pocketAudio(item).then(blob => {
+  pocketAudio(item).then(async blob => {
+    await attendreSuite(item, blob);
     pendingItem = null;
     if (item.cancelled) { currentItem = null; speaking = false; speakNext(); return; }   // passée pendant la génération
     const url = URL.createObjectURL(blob);
