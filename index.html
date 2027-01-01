@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-HFjJzJ6jE3SVtnS0IBhLL8Xf5gpxfcHiM5+pO2imHGQ=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-dK+of41ggYV8D60rb/JxNX2dwHYhxKjIS3u0OTy9ixs=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1568,8 +1568,10 @@ function retourBouton(bouton, t) {
   bouton.textContent = t; annoncer(bouton, t); clearTimeout(bouton._retour);
   bouton._retour = setTimeout(() => { bouton.textContent = bouton.dataset.libelle; }, 1500);
 }
-async function copierReplique(win, bouton) {
-  const t = texteReplique(); if (!t) return retourBouton(bouton, "Rien à copier pour l'instant");
+// Fenêtre flottante : seulement la phrase affichée, entière et telle que le jeu l'écrit (la dernière lue si rien ne se lit).
+let dernierePhrase = "";
+async function copierReplique(win, bouton, t = texteReplique(), fait = "Copiées") {
+  if (!t) return retourBouton(bouton, "Rien à copier pour l'instant");
   let ok = false;
   try { await win.navigator.clipboard.writeText(t); ok = true; } catch (e) {
     try {   // presse-papiers refusé (fenêtre sans le focus) : ancienne méthode
@@ -1577,7 +1579,7 @@ async function copierReplique(win, bouton) {
       ok = d.execCommand("copy"); ta.remove();
     } catch (e2) {}
   }
-  retourBouton(bouton, ok ? "Copiées" : "Copie impossible");
+  retourBouton(bouton, ok ? fait : "Copie impossible");
 }
 function speakDialogue(text, force, speaker = null) {
   if (!text) return false;
@@ -1594,6 +1596,7 @@ function speakDialogue(text, force, speaker = null) {
     // retirée avant le découpage. Jamais de morceau fait de ponctuation seule.
     const items = toSentences(withNarr ? text : text.replace(/(?<=\p{L},?)[ \t]+\*[^*\n]+\*(?=[ \t]*[\p{Ll}.!?…,])/gu, ""))
       .filter(it => (!it.narr || withNarr) && /[\p{L}\d]/u.test(it.text));
+    for (const it of items) it.phrase = it.text;   // la phrase entière, avant sa coupure en morceaux (« Copier » de la fenêtre)
     if (items.length) items.splice(0, 1, ...quickStart(items[0]));
     const nouv = asDialogue(items.map(it => ({ ...it, text: forSpeech(it.text), speaker })).filter(it => it.text));
     if (nouv.length && chronoEnCours) { nouv[0].chrono = chronoEnCours; chronoEnCours = null; }
@@ -2698,6 +2701,7 @@ function speakNext() {
   }
   const item = queue.shift();
   currentItem = item;
+  if (!item.exemple) dernierePhrase = item.phrase || item.text;
   speaking = true;
   arreterEssai();   // une bulle passe avant l'essai d'une voix
   if (pocketFor(item)) {
@@ -3256,14 +3260,14 @@ async function openOverlay() {
   d.body.innerHTML = `<header><span id="who">—</span><span id="state"></span></header><div id="bar"><i></i></div>
     <div id="txt"></div>
     <footer><div><button id="p" type="button">Pause</button><button id="s" type="button">Passer</button><button id="o" type="button" aria-expanded="false" aria-controls="plus">Plus</button></div>
-    <div id="plus" hidden><button id="c" type="button">Vider (0)</button><button id="k" type="button" title="Copier les 3 dernières répliques lues">Copier</button><button id="m" type="button">Bulle non lue</button>${ENVOI
+    <div id="plus" hidden><button id="c" type="button">Vider (0)</button><button id="k" type="button" title="Copier la phrase en cours">Copier</button><button id="m" type="button">Bulle non lue</button>${ENVOI
       ? '<button id="g" type="button">Signaler</button>' : ""}</div></footer><p id="annonce" class="sr" role="status"></p>`;
   d.getElementById("p").onclick = togglePause;
   d.getElementById("o").onclick = e => {   // les boutons moins utiles restent repliés
     const plus = d.getElementById("plus"); plus.hidden = !plus.hidden;
     e.currentTarget.textContent = plus.hidden ? "Plus" : "Moins"; e.currentTarget.setAttribute("aria-expanded", String(!plus.hidden));
   };
-  d.getElementById("k").onclick = e => copierReplique(overlay, e.currentTarget);
+  d.getElementById("k").onclick = e => copierReplique(overlay, e.currentTarget, dernierePhrase, "Copiée");
   const m = d.getElementById("m"); m.onclick = () => capturerBulleRatee(m);
   m.title = "Enregistre l'image du jeu sur ton ordinateur ; rien n'est envoyé" + (ENVOI ? " (tu pourras l'envoyer depuis la page)" : "");
   if (ENVOI) { const g = d.getElementById("g"); g.title = TITRE_SIGNAL_FENETRE; g.onclick = e => signalerDepuisFenetre(e.currentTarget); }
