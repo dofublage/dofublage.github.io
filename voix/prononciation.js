@@ -697,6 +697,99 @@
     return /(?:…|\.\.\.)$/.test(f) ? 650 : /[?!]$/.test(f) ? 560 : /\.$/.test(f) ? 530 : /[,;:—]$/.test(f) ? 300 : 450;
   };
 
+  // Questions courtes (« Compris ? », « Ça te va ? ») : le modèle ne monte que dans 4 % des cas (8 questions, 13 voix) et l'écriture
+  // n'y change presque rien. La hauteur suit ici une ligne qui monte de 8 demi-tons du premier au dernier mot (67 % ; choix à
+  // l'oreille le 01/01/2027, pas seulement la dernière voyelle). Au-delà de quatre mots, seuls les deux derniers montent, à partir
+  // de la hauteur moyenne de la phrase (4 -> 78 % sur 12 questions ; choix à l'oreille aussi). Rien avec un mot interrogatif
+  // (souvent dit sans monter). Son rendu tel quel si la hauteur n'est pas lisible.
+  const INTERROGATIF = /(?<![\p{L}])(?:qui|quoi|où|quand|comment|pourquoi|combien|(?:les?|la|aux?|du|des)?quel(?:le)?s?)(?![\p{L}])|^\P{L}*qu(?:e(?!\p{L})|['’])/iu;
+  window.typeQuestion = t => {   // "courte", "longue" ou "" (pas de montée)
+    t = String(t).trim();
+    if (!/\?[\s!?»"”')\]*]*$/u.test(t) || INTERROGATIF.test(t)) return "";
+    const n = (t.match(/\p{L}+/gu) || []).length;
+    return !n ? "" : n <= 4 ? "courte" : "longue";
+  };
+  // Où commencent les deux derniers mots, en part de la phrase (0 à 1), d'après le nombre de sons : le modèle ne donne pas les durées.
+  window.debutFin = ph => {
+    const mots = ph.join("").split(" ").map(m => m.replace(/[^\p{L}]|[ˈˌː]/gu, "").length).filter(Boolean), total = mots.reduce((a, b) => a + b, 0);
+    return mots.length <= 2 ? 0 : 1 - (mots[mots.length - 1] + mots[mots.length - 2]) / total;
+  };
+  // Période de la voix autour de c, en échantillons (0 : pas de voix).
+  const periode = (x, c, sr) => {
+    const w = Math.round(sr * 0.016), lo = Math.round(sr / 420), hi = Math.round(sr / 60), S = new Float32Array(hi + 2);
+    if (c - w - hi < 0 || c + w + hi >= x.length) return 0;
+    let best = 0, bk = 0;
+    for (let k = lo; k <= hi; k++) {
+      let a = 0, p = 1e-9, q = 1e-9;
+      const d = c - (k >> 1);
+      for (let i = -w; i < w; i += 2) { const u = x[d + i], v = x[d + i + k]; a += u * v; p += u * u; q += v * v; }
+      S[k] = a / Math.sqrt(p * q);
+      if (S[k] > best) { best = S[k]; bk = k; }
+    }
+    if (best < 0.6) return 0;
+    for (let k = lo + 1; k < bk * 0.7; k++) if (S[k] > best * 0.88 && S[k] >= S[k - 1] && S[k] >= S[k + 1]) return k;   // pas l'octave du dessous
+    return bk;
+  };
+  window.monterQuestion = (x, sr, part = 0, demiTons = 8) => {
+    let pic = 0, fin = x.length - 1;
+    for (const v of x) pic = Math.max(pic, Math.abs(v));
+    while (fin > 0 && Math.abs(x[fin]) < pic * 0.03) fin--;
+    const pas = Math.round(sr * 0.005), d0 = part ? x.findIndex(v => Math.abs(v) > pic * 0.03) : 0;
+    const deb = part ? d0 : Math.max(0, fin - Math.round(sr * 1.8)), T = [];
+    for (let c = deb; c <= fin; c += pas) T.push(periode(x, c, sr));
+    const a = T.findIndex((v, i) => v && i >= Math.round((fin - d0) * part / pas));
+    let e = T.length - 1;
+    while (e >= 0 && !T[e]) e--;
+    if (a < 0 || e - a < 8) return x;
+    const ca = deb + a * pas, cf = deb + e * pas, rang = c => Math.max(0, Math.min(T.length - 1, Math.round((c - deb) / pas))), per = c => T[rang(c)];
+    const mediane = l => l.sort((p, q) => p - q)[l.length >> 1], med = mediane(T.filter(Boolean));
+    const L = T.map((_, i) => {   // hauteur lissée, sans sauts d'octave
+      let m = mediane(T.slice(Math.max(0, i - 4), i + 5).filter(Boolean)) || med;
+      while (m > med * 1.7) m /= 2;
+      while (m < med / 1.8) m *= 2;
+      return m;
+    });
+    const mult = c => Math.max(0.75, Math.min(2, 2 ** (demiTons * Math.max(0, Math.min(1, (c - ca) / (cf - ca))) / 12) * (L[rang(c)] / med) ** (part ? 0.75 * Math.max(0, Math.min(1, (c - ca) / (sr * 0.08))) : 0.75)));
+    const y = Float32Array.from(x);
+    let c = ca;
+    while (c < cf) {   // un passage voisé à la fois : ses périodes sont reposées plus ou moins serrées, la durée ne change pas
+      while (c < cf && !per(c)) c += pas;
+      const d = c;
+      while (c <= cf && per(c)) c += pas;
+      const g = Math.min(c, cf + pas);
+      if (g - d < sr * 0.02) continue;
+      const M = [];
+      let m = d, P = per(d), b = -1;
+      for (let i = d; i < d + P; i++) if (x[i] > b) { b = x[i]; m = i; }
+      while (m < g) {
+        P = per(m) || P; M.push([m, P]);
+        const z = m + P, r = Math.round(P * 0.2);
+        let h = -9, n = z;
+        for (let i = z - r; i <= z + r; i++) if (x[i] > h) { h = x[i]; n = i; }
+        m = n;
+      }
+      if (M.length < 4) continue;
+      const a0 = M[0][0], a1 = M[M.length - 1][0], o = new Float32Array(a1 - a0 + 1), w = new Float32Array(a1 - a0 + 1);
+      for (let t = a0, j = 0; t <= a1;) {
+        while (j < M.length - 1 && Math.abs(M[j + 1][0] - t) <= Math.abs(M[j][0] - t)) j++;
+        const [k, p] = M[j];
+        for (let i = -p; i <= p; i++) {
+          const q = t + i - a0;
+          if (q < 0 || q >= o.length || k + i < 0 || k + i >= x.length) continue;
+          const h = 0.5 + 0.5 * Math.cos(Math.PI * i / p);
+          o[q] += h * x[k + i]; w[q] += h;
+        }
+        t += Math.max(8, Math.round(p / mult(t)));
+      }
+      const f = Math.round(sr * 0.004);
+      for (let i = 0; i < o.length; i++) {
+        const u = Math.min(1, i / f, (o.length - 1 - i) / f);
+        y[a0 + i] = u * o[i] / Math.max(w[i], 0.5) + (1 - u) * x[a0 + i];
+      }
+    }
+    return y;
+  };
+
   // Volume : le modèle ne sort pas toutes les voix au même niveau (javert ~8 dB sous fr-21, mesuré). Chaque phrase
   // est ramenée à ~-19 dBFS sur ses passages parlés, sans dépasser 0,95 en crête ni multiplier par plus de 4.
   window.egaliser = pcm => {

@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-m+ZEMH5rVdwbRazwCMah1q+yu9yyGpCftrf4X7rDY9c=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' 'sha256-V1VnM1NX2/ONVoeErgkqD/1Jc+dO+TLoTkyc8yVsAnk=' 'sha256-KwKCt/kqJYNnxI6OBbrk2mC5rtAXUvlbzkjLRyghH8Y=' 'sha256-9lWm1whb/xzKrEpXUK1YS0rh83cw97MTQTnPknZ62v8=' 'sha256-0J8Ju64zFP+L1xJy06y1MRKCi7HrXptXYJKiUYHytsE=' 'sha256-y6JLQxrjMI4EHsWwjXUX93AFaPI9hJDY6GupT4T+XWA=' 'sha256-/ZxR1ysrnrXj3cIcJ8rbBmFqmMHNzk2mTBnr1sALpmI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.dofusdb.fr; font-src 'self'; connect-src 'self' data: https://api.dofusdb.fr https://abacus.jasoncameron.dev http://127.0.0.1:8765 https://retours-voix-pnj.dofublage.workers.dev; media-src blob:; worker-src 'self' blob:; base-uri 'self'; object-src 'none'; form-action 'self'">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -1617,8 +1617,8 @@ function quickStart(item) {
   const k = /[,;:—]$/.test(m[1]) ? "v" : "l";         // coupure à une virgule, ou sans ponctuation (mot de liaison)
   const out = [{ ...item, text: m[1], coupeFin: k }];
   const r = m[2], m2 = r.length > 90 && /^(.{20,90}?[,;:—])\s+(\S.*)$/su.exec(r);
-  return m2 ? out.concat({ ...item, text: m2[1], coupeDebut: k, coupeFin: "v" }, { ...item, text: m2[2], coupeDebut: "v" })
-            : out.concat({ ...item, text: r, coupeDebut: k });
+  return m2 ? out.concat({ ...item, text: m2[1], coupeDebut: k, coupeFin: "v" }, { ...item, text: m2[2], coupeDebut: "v", entiere: t })
+            : out.concat({ ...item, text: r, coupeDebut: k, entiere: t });   // entiere : pour savoir si c'est la fin d'une question
 }
 // Aux coupures d'une même phrase, les bords muets des deux morceaux (~0,2 s chacun, mesuré) s'additionnaient
 // en un blanc de ~0,5 s. On n'y garde que la pause d'une virgule dans une phrase entière (~0,25 s au total)
@@ -2244,6 +2244,7 @@ async function webPhonemize(text, config, reprise = false) {
   const id = c => map[c] || [], ids = [...id("^"), ...id("_")];
   for (const c of ph) { const x = map[c]; if (x) ids.push(...x, ...id("_")); }
   ids.push(...id("$"));
+  if (window.debutFin) ids.debutFin = window.debutFin(ph);
   return ids;
 }
 function pcmToWav(pcm, sr) {
@@ -2272,6 +2273,8 @@ async function synthWeb(text, voice, item = null) {
   if (c.num_speakers > 1) feeds.sid = new ort.Tensor("int64", BigInt64Array.from([BigInt(c.speaker_id_map[spk] ?? 0)]));
   const out = await session.run(feeds);
   let pcm = (window.resserrer || (x => x))(out.output.data, c.audio.sample_rate);
+  const question = window.typeQuestion && !(item && item.coupeFin) && window.typeQuestion(item && item.entiere || text);
+  if (question) pcm = window.monterQuestion(pcm, c.audio.sample_rate, question === "longue" ? ids.debutFin || 0 : 0);
   // Bords : aux coupures d'une phrase (quickStart), ceux de BORDS ; sinon 20 ms avant la parole et une fin selon la
   // ponctuation (window.pauseFin : ~0,55 s de blanc entre deux phrases), au lieu des 210 à 320 ms de silence du modèle de chaque côté.
   // Multipliés par la vitesse de lecture : accélérer la voix ne raccourcit pas les blancs entre les phrases.
