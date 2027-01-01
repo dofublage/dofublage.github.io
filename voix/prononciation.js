@@ -703,9 +703,12 @@
   // de la hauteur moyenne de la phrase (4 -> 78 % sur 12 questions ; choix à l'oreille aussi). Rien avec un mot interrogatif
   // (souvent dit sans monter). Son rendu tel quel si la hauteur n'est pas lisible.
   const INTERROGATIF = /(?<![\p{L}])(?:qui|quoi|où|quand|comment|pourquoi|combien|(?:les?|la|aux?|du|des)?quel(?:le)?s?)(?![\p{L}])|^\P{L}*qu(?:e(?!\p{L})|['’])/iu;
+  // « Es-tu prêt ? », « Veux-tu… », « Est-ce que… » : la tournure dit déjà que c'est une question, la voix n'a pas à monter
+  // (sa demande du 01/01/2027). « rendez-vous » est un nom, « n'est-ce pas ? » reste une question qui monte.
+  const INVERSION = /(?<![\p{L}'’])(?!rendez[-‑]vous)(?!n['’]est[-‑]ce[-‑\s]pas)(?:\p{L}+['’])*\p{L}+[-‑](?:t[-‑])?(?:je|tu|ils?|elles?|on|nous|vous|ce)(?![\p{L}‑-])/iu;
   window.typeQuestion = t => {   // "courte", "longue" ou "" (pas de montée)
     t = String(t).trim();
-    if (!/\?[\s!?»"”')\]*]*$/u.test(t) || INTERROGATIF.test(t)) return "";
+    if (!/\?[\s!?»"”')\]*]*$/u.test(t) || INTERROGATIF.test(t) || INVERSION.test(t)) return "";
     const n = (t.match(/\p{L}+/gu) || []).length;
     return !n ? "" : n <= 4 ? "courte" : "longue";
   };
@@ -715,18 +718,19 @@
     return mots.length <= 2 ? 0 : 1 - (mots[mots.length - 1] + mots[mots.length - 2]) / total;
   };
   // Période de la voix autour de c, en échantillons (0 : pas de voix).
-  const periode = (x, c, sr) => {
+  const periode = (x, c, sr, vise = 0) => {   // vise : période habituelle de la voix, pour relire un son rauque
     const w = Math.round(sr * 0.016), lo = Math.round(sr / 420), hi = Math.round(sr / 60), S = new Float32Array(hi + 2);
     if (c - w - hi < 0 || c + w + hi >= x.length) return 0;
     let best = 0, bk = 0;
-    for (let k = lo; k <= hi; k++) {
+    for (let k = vise ? Math.max(lo, Math.round(vise * 0.6)) : lo, z = vise ? Math.min(hi, Math.round(vise * 1.6)) : hi; k <= z; k++) {
       let a = 0, p = 1e-9, q = 1e-9;
       const d = c - (k >> 1);
       for (let i = -w; i < w; i += 2) { const u = x[d + i], v = x[d + i + k]; a += u * v; p += u * u; q += v * v; }
       S[k] = a / Math.sqrt(p * q);
       if (S[k] > best) { best = S[k]; bk = k; }
     }
-    if (best < 0.6) return 0;
+    if (best < (vise ? 0.3 : 0.6)) return 0;
+    if (vise) return bk;
     for (let k = lo + 1; k < bk * 0.7; k++) if (S[k] > best * 0.88 && S[k] >= S[k - 1] && S[k] >= S[k + 1]) return k;   // pas l'octave du dessous
     return bk;
   };
@@ -737,6 +741,21 @@
     const pas = Math.round(sr * 0.005), d0 = part ? x.findIndex(v => Math.abs(v) > pic * 0.03) : 0;
     const deb = part ? d0 : Math.max(0, fin - Math.round(sr * 1.8)), T = [];
     for (let c = deb; c <= fin; c += pas) T.push(periode(x, c, sr));
+    // Voix graves ou rauques : les sons illisibles restaient plats (« D'accord ? » : 54 -> 92 % montent, 01/01/2027). On les relit
+    // autour de la hauteur habituelle de la voix, sauf les silences et les sons soufflés (s, ch…), puis on comble les petits trous.
+    const v0 = T.filter(Boolean).sort((p, q) => p - q), m0 = v0[v0.length >> 1];
+    if (m0) T.forEach((v, i) => {
+      if (v) return;
+      const c = deb + i * pas, w = Math.round(sr * 0.016); let en = 0, zc = 0, n = 0;
+      for (let k = Math.max(1, c - w); k < Math.min(x.length, c + w); k++) { en += x[k] * x[k]; zc += x[k] * x[k - 1] < 0 ? 1 : 0; n++; }
+      if (Math.sqrt(en / n) < pic * 0.03 || zc / n > 0.18) return;
+      T[i] = periode(x, c, sr, m0);
+    });
+    for (let i = 1; i < T.length; i++) if (!T[i] && T[i - 1]) {
+      let j = i; while (j < T.length && !T[j]) j++;
+      if (j < T.length && j - i <= 3) for (let k = i; k < j; k++) T[k] = Math.round(T[i - 1] + (T[j] - T[i - 1]) * (k - i + 1) / (j - i + 1));
+      i = j;
+    }
     const a = T.findIndex((v, i) => v && i >= Math.round((fin - d0) * part / pas));
     let e = T.length - 1;
     while (e >= 0 && !T[e]) e--;
@@ -768,7 +787,7 @@
         for (let i = z - r; i <= z + r; i++) if (x[i] > h) { h = x[i]; n = i; }
         m = n;
       }
-      if (M.length < 4) continue;
+      if (M.length < 3) continue;
       const a0 = M[0][0], a1 = M[M.length - 1][0], o = new Float32Array(a1 - a0 + 1), w = new Float32Array(a1 - a0 + 1);
       for (let t = a0, j = 0; t <= a1;) {
         while (j < M.length - 1 && Math.abs(M[j + 1][0] - t) <= Math.abs(M[j][0] - t)) j++;
