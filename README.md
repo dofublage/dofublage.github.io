@@ -17,7 +17,7 @@ Sur ordinateur, rien à installer :
 
 1. Ouvre Dofus, puis le [site](https://dofublage.github.io/).
 2. Clique sur « Surveiller la fenêtre Dofus » et choisis la fenêtre du jeu.
-3. La première fois, la page télécharge les 14 voix (environ 85 Mo, une seule fois).
+3. La première fois, la page télécharge les 13 voix (environ 85 Mo, une seule fois).
 4. Parle à un PNJ.
 
 Garde l'onglet ouvert et la fenêtre du jeu visible (non réduite).
