@@ -852,9 +852,9 @@
       // discorde 9 -> 26 sur 26, joug 4 -> 23. Pas toute la famille « -gne » : « signe », « digne », « insigne », « ligne » y perdent.
       .replace(/(ˈɔʁd|ˈuɡ)(?![a-zɛɔøœɑəɡʁʃʒɲŋɥˈˌː\u0303])(?![ -]*[ˈˌ]?[aeiouyɛɔøœəɑ])/g, "$1ə")
       // « minerai un peu plus à l'ouest » : « un » trop collé (son choix du 02/01/2027, à l'oreille). Voyelle d'avant allongée, « un » accentué,
-      // devant un lieu ou un moment (au nord, loin, haut, bas, près, tard). Pas après « est », « juste », « mettre », « repousser », « saluer » : la phrase continue.
+      // devant un lieu ou un moment (au nord, loin, haut, bas, près, tard). Pas après « est », « juste », « mettre », « repousser », « saluer » : la phrase continue. Ni après « Cybworks » : écarts de sons du mot 52 -> 111 sur 65 lectures.
       .replace(/(ˈ[aeiouyɛɔøœəɑ]\u0303?|[bdfɡjklmnpʁsʃtvzʒɲ])(ː?) œ̃(?= pø (?:ply|mwɛ̃) (?:o (?:nˈɔʁ|sˈyd|sˈɑ̃tʁ|fˈɔ̃)|a (?:lwˈɛst|lˈɛst|ɡˈoʃ|dʁwˈat)|lw[ˈˌ]ɛ̃|ˈo|bˈa|pʁˈɛ|tˈaʁ|tˈoː?)(?![a-zɛɔøœəɑʁʃʒɡɲŋː]))/g, (m, fin, long, i, tout) =>
-        /(?:^|[ -])(?:ɛt?|ʒˈyst|mˈɛtʁ|(?:ʁə)?pusˈe|salyˈe)$/.test(tout.slice(0, i) + fin) ? m : fin + (fin[0] === "ˈ" ? "ː" : long) + " ˈœ̃")
+        /(?:^|[ -])(?:ɛt?|ʒˈyst|mˈɛtʁ|(?:ʁə)?pusˈe|salyˈe|sibwˈɔʁk)$/.test(tout.slice(0, i) + fin) ? m : fin + (fin[0] === "ˈ" ? "ː" : long) + " ˈœ̃")
       .replace(DETACHES, detacher)
       // « Fête » entendu « ferve » devant « à » (13 voix, 6 phrases : 67 -> 78 sur 78) ; « tempête » 7 -> 13 sur 13.
       // Pas étendu à tête, bête, quête, conquête, -ette : déjà bien dits.
